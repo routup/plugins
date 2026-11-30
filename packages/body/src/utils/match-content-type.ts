@@ -10,6 +10,11 @@ export function matchContentType(
     event: IAppEvent,
     types: string | string[],
 ): boolean {
+    // Also for an empty list, which `some()` would answer with false.
+    if (!event.request.headers.get('content-type')) {
+        return true;
+    }
+
     const typeList = Array.isArray(types) ? types : [types];
 
     return typeList.some((type) => matchRequestContentType(event, type));

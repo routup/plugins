@@ -71,6 +71,7 @@ function buildControllerApp(
                 ];
 
                 // A request without a body is not checked.
+                // Upstream: routup/routup#1028 (an empty content-type on an unframed body skips the check)
                 if (consumes.length > 0) {
                     assertRequestContentType(event, consumes, { optional: true });
                 }

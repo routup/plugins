@@ -20,6 +20,7 @@ function toList(input: string | string[]): string[] {
  * 400 for a malformed one (`strictContentType`).
  */
 function assertBodyContentType(event: IAppEvent, options: Options): void {
+    // Upstream: routup/routup#1028 (an empty content-type on an unframed body counts as no body)
     if (!hasRequestBody(event)) {
         return;
     }
