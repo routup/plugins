@@ -1,5 +1,19 @@
 # Changelog
 
+## [5.4.0](https://github.com/routup/plugins/compare/swagger-ui-v5.3.0...swagger-ui-v5.4.0) (2026-11-30)
+
+
+### Features
+
+* **logger:** render unanswered error status, bump dependencies ([#895](https://github.com/routup/plugins/issues/895)) ([29a8bc3](https://github.com/routup/plugins/commit/29a8bc3e5d687b99b928ff7e9ba29b2e6241ef9a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @routup/assets bumped from ^6.2.0 to ^6.3.0
+
 ## [5.3.0](https://github.com/routup/plugins/compare/swagger-ui-v5.2.0...swagger-ui-v5.3.0) (2026-11-25)
 
 

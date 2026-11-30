@@ -1,5 +1,21 @@
 # Change Log
 
+## [6.3.0](https://github.com/routup/plugins/compare/rate-limit-redis-v6.2.0...rate-limit-redis-v6.3.0) (2026-11-30)
+
+
+### Features
+
+* **logger:** render unanswered error status, bump dependencies ([#895](https://github.com/routup/plugins/issues/895)) ([29a8bc3](https://github.com/routup/plugins/commit/29a8bc3e5d687b99b928ff7e9ba29b2e6241ef9a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @routup/rate-limit bumped from ^4.2.0 to ^4.3.0
+  * peerDependencies
+    * @routup/rate-limit bumped from ^4.2.0 to ^4.3.0
+
 ## [6.2.0](https://github.com/routup/plugins/compare/rate-limit-redis-v6.1.0...rate-limit-redis-v6.2.0) (2026-11-25)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.3.0](https://github.com/routup/plugins/compare/i18n-v5.2.0...i18n-v5.3.0) (2026-11-30)
+
+
+### Features
+
+* **logger:** render unanswered error status, bump dependencies ([#895](https://github.com/routup/plugins/issues/895)) ([29a8bc3](https://github.com/routup/plugins/commit/29a8bc3e5d687b99b928ff7e9ba29b2e6241ef9a))
+
 ## [5.2.0](https://github.com/routup/plugins/compare/i18n-v5.1.0...i18n-v5.2.0) (2026-11-25)
 
 
