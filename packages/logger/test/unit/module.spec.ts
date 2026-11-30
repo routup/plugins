@@ -8,6 +8,7 @@ import {
 } from 'vitest';
 import {
     App,
+    createError,
     defineCoreHandler,
 } from 'routup';
 import {
@@ -257,6 +258,23 @@ describe('built-in tokens', () => {
         await router.fetch(createTestRequest('/x?foo=bar'));
 
         expect(lines).toEqual(['/x?foo=bar']);
+    });
+
+    it(':status renders the status of an error no error handler answered', async () => {
+        const router = new App();
+
+        router.use(logger(':status', { write }));
+        router.get('/', defineCoreHandler(() => {
+            throw createError({ status: 422 });
+        }));
+        router.get('/boom', defineCoreHandler(() => {
+            throw new Error('boom');
+        }));
+
+        await router.fetch(createTestRequest('/'));
+        await router.fetch(createTestRequest('/boom'));
+
+        expect(lines).toEqual(['422', '500']);
     });
 
     it(':status renders the response status', async () => {
