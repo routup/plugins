@@ -6,6 +6,22 @@
   * dependencies
     * @routup/query bumped from ^2.3.0 to ^2.3.1
 
+## [3.3.0](https://github.com/routup/plugins/compare/basic-v3.2.0...basic-v3.3.0) (2026-11-30)
+
+
+### Features
+
+* adopt routup 6.6.0 and 6.7.0 request helpers ([#893](https://github.com/routup/plugins/issues/893)) ([546c3f6](https://github.com/routup/plugins/commit/546c3f61ffd3be4f0ae36a84e72bf671826b770d)), closes [#890](https://github.com/routup/plugins/issues/890)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @routup/body bumped from ^4.3.0 to ^4.4.0
+    * @routup/cookie bumped from ^4.2.0 to ^4.3.0
+    * @routup/query bumped from ^4.2.0 to ^4.3.0
+
 ## [3.2.0](https://github.com/routup/plugins/compare/basic-v3.1.0...basic-v3.2.0) (2026-11-25)
 
 

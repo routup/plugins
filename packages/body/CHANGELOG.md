@@ -1,5 +1,12 @@
 # Change Log
 
+## [4.4.0](https://github.com/routup/plugins/compare/body-v4.3.0...body-v4.4.0) (2026-11-30)
+
+
+### Features
+
+* adopt routup 6.6.0 and 6.7.0 request helpers ([#893](https://github.com/routup/plugins/issues/893)) ([546c3f6](https://github.com/routup/plugins/commit/546c3f61ffd3be4f0ae36a84e72bf671826b770d)), closes [#890](https://github.com/routup/plugins/issues/890)
+
 ## [4.3.0](https://github.com/routup/plugins/compare/body-v4.2.0...body-v4.3.0) (2026-11-25)
 
 
