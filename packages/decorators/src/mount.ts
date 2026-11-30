@@ -13,7 +13,6 @@ import {
     isObject,
 } from './utils';
 import { useResolvedDecoratorMeta } from './utils/meta';
-import { hasRequestBody } from './utils/request';
 
 type RegisterControllerOptions = {
     /**
@@ -71,8 +70,9 @@ function buildControllerApp(
                     ...(meta.responses[propertyKey]?.consumes ?? []),
                 ];
 
-                if (consumes.length > 0 && hasRequestBody(event)) {
-                    assertRequestContentType(event, consumes);
+                // A request without a body is not checked.
+                if (consumes.length > 0) {
+                    assertRequestContentType(event, consumes, { optional: true });
                 }
 
                 const args = await buildDecoratorMethodArguments(

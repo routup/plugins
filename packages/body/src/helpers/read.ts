@@ -1,10 +1,9 @@
 import type { IAppEvent } from 'routup';
-import { assertRequestContentType } from 'routup';
+import { assertRequestContentType, hasRequestBody } from 'routup';
 import { BodySymbol } from '../constants';
 import type { Options } from '../types';
 import {
     boolToObject,
-    hasRequestBody,
     isObject,
     matchContentType,
 } from '../utils';

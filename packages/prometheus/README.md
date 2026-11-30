@@ -38,7 +38,7 @@ To get HTTP metrics out of a routup app with plain [prom-client](https://www.npm
 npm install @routup/prometheus prom-client
 ```
 
-ESM only, Node.js >=24. Peer dependencies: `routup@^6.4.0` and `prom-client@>=15.0.0`, both required.
+ESM only, Node.js >=24. Peer dependencies: `routup@^6.7.0` and `prom-client@>=15.0.0`, both required.
 
 ## Quick Start
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     App,
+    createError,
     defineCoreHandler,
     defineErrorHandler,
 } from 'routup';
@@ -57,9 +58,7 @@ describe('src/handler: status_code label', () => {
         expect(await readStatusCodes(registry)).toEqual(['200']);
     });
 
-    it('should label a handler error no error handler answered as 404', async () => {
-        // routup builds the error response after the pipeline and does not
-        // expose the error to middleware, so it cannot be told from a 404
+    it('should label a handler error no error handler answered with its status', async () => {
         const { app, registry } = createApp();
 
         app.get('/', defineCoreHandler(() => {
@@ -69,7 +68,20 @@ describe('src/handler: status_code label', () => {
         const response = await app.fetch(new Request('http://localhost/'));
 
         expect(response.status).toEqual(500);
-        expect(await readStatusCodes(registry)).toEqual(['404']);
+        expect(await readStatusCodes(registry)).toEqual(['500']);
+    });
+
+    it('should label an unanswered error of an OPTIONS request with its status', async () => {
+        const { app, registry } = createApp();
+
+        app.options('/', defineCoreHandler(() => {
+            throw createError({ status: 403 });
+        }));
+
+        const response = await app.fetch(new Request('http://localhost/', { method: 'OPTIONS' }));
+
+        expect(response.status).toEqual(403);
+        expect(await readStatusCodes(registry)).toEqual(['403']);
     });
 
     it('should label an answer of an error handler with its status', async () => {

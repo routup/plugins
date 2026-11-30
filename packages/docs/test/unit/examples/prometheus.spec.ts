@@ -286,7 +286,7 @@ describe('behaviour stated on the pages', () => {
         expect(await counts(registry)).toEqual({ 'GET /admin/*rest 404': 1 });
     });
 
-    it('records 404 for an error or a 404 without an error handler, the real status with one', async () => {
+    it('records the status of an unanswered error, 404 without a route, the real status with an error handler', async () => {
         const { app, registry } = create({}, (target) => {
             target.get('/fail', defineCoreHandler(() => {
                 throw new Error('boom');
@@ -310,7 +310,7 @@ describe('behaviour stated on the pages', () => {
         await get(app, '/fail');
 
         expect(await counts(registry)).toEqual({
-            'GET /fail 404': 1,
+            'GET /fail 500': 1,
             'GET /missing 404': 1,
             'GET /created 201': 1,
             'GET /fail 503': 1,

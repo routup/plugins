@@ -121,6 +121,23 @@ describe('src/**', () => {
         expect(await response.json()).toEqual({ foo: 'bar' });
     });
 
+    it('should parse a body without a content-type with an empty type list', async () => {
+        const router = new App();
+
+        router.use(body({ json: { type: [] } }));
+
+        router.post('/', defineCoreHandler(async (event) => await readRequestBody(event)));
+
+        // A byte body gets no content-type, unlike a string body.
+        const response = await router.fetch(createTestRequest('/', {
+            method: 'POST',
+            body: new TextEncoder().encode(JSON.stringify({ foo: 'bar' })),
+        }));
+
+        expect(response.status).toEqual(200);
+        expect(await response.json()).toEqual({ foo: 'bar' });
+    });
+
     it('should use default options (json + urlEncoded)', async () => {
         const router = new App();
 
