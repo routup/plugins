@@ -39,7 +39,7 @@ The colored `dev` preset and its extension are shown in [Extend the Dev Format](
 npm install @routup/logger
 ```
 
-ESM only, Node.js >=24. Peer dependency: `routup@^6.3.0`.
+ESM only, Node.js >=24. Peer dependency: `routup@^6.7.0`.
 
 ## Quick Start
 

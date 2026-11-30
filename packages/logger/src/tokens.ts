@@ -1,5 +1,6 @@
 import { getRequestHeader, getRequestIP } from 'routup';
 import type { Token, TokenMap } from './types';
+import { getLogStatus } from './utils/status';
 
 const CLF_MONTH = [
     'Jan', 
@@ -45,9 +46,11 @@ const URL_TOKEN: Token = (event) => {
 
 const METHOD_TOKEN: Token = (event) => event.method;
 
-const STATUS_TOKEN: Token = (event, response) => (response ?
-    String(response.status) :
-    undefined);
+const STATUS_TOKEN: Token = (event, response) => {
+    const status = getLogStatus(event, response);
+
+    return typeof status === 'number' ? String(status) : undefined;
+};
 
 const DATE_TOKEN: Token = (event, response, format = 'web') => {
     const date = new Date();

@@ -211,7 +211,7 @@ describe('behaviour stated on the pages', () => {
         expect(lines).toEqual(['GET / - -']);
     });
 
-    it('logs - as status for an error and an unmatched path, the real status with an error handler', async () => {
+    it('logs the status of an unanswered error, - for an unmatched path, the real status with an error handler', async () => {
         const { app, lines } = create({ format: ':url :status' }, (target) => {
             target.get('/fail', defineCoreHandler(() => {
                 throw new Error('boom');
@@ -229,7 +229,7 @@ describe('behaviour stated on the pages', () => {
 
         await get(app, '/fail');
 
-        expect(lines).toEqual(['/fail -', '/missing -', '/fail 503']);
+        expect(lines).toEqual(['/fail 500', '/missing -', '/fail 503']);
     });
 
     it('logs the status of a returned Response and a status set on event.response', async () => {

@@ -1,5 +1,6 @@
 import { compile } from './compile';
 import type { Formatter, PresetFormatName, TokenMap } from './types';
+import { getLogStatus } from './utils/status';
 
 export const formatStrings = {
     combined: ':remote-addr - :remote-user [:date[clf]] ":method :url HTTP/:http-version" :status :res[content-length] ":referrer" ":user-agent"',
@@ -14,7 +15,7 @@ function ansi(code: number, text: string): string {
 }
 
 export const devFormatter: Formatter = (tokens: TokenMap, event, response) => {
-    const status = response?.status;
+    const status = getLogStatus(event, response);
     let color = 0;
 
     if (status) {
