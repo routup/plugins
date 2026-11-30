@@ -80,7 +80,7 @@
         "@trapi/core": "^2.3.0",
         "@trapi/metadata": "^2.3.0",
         "@trapi/swagger": "^2.3.0",
-        "jsonata": "^2.2.2",
+        "jsonata": "^2.3.0",
         "routup": "^6.7.0"
     },
     "publishConfig": {
