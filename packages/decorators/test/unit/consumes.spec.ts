@@ -110,6 +110,17 @@ describe('DConsumes', () => {
         expect(response.status).toEqual(400);
     });
 
+    it('should answer 415 for a body stream without framing headers and an empty content-type', async () => {
+        const response = await createApp().fetch(new Request('http://localhost/items', {
+            method: 'POST',
+            headers: { 'content-type': '' },
+            body: new ReadableStream({ start: (controller) => controller.close() }),
+            duplex: 'half',
+        } as RequestInit));
+
+        expect(response.status).toEqual(415);
+    });
+
     it('should not check a request without a body', async () => {
         const response = await createApp().fetch(new Request('http://localhost/items'));
 

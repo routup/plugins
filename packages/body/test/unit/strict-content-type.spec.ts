@@ -114,6 +114,17 @@ describe('strictContentType', () => {
         expect((await send(app, 'json', '{"a":1}')).status).toEqual(400);
     });
 
+    it('should answer 415 for a body stream without framing headers and an empty content-type', async () => {
+        const response = await createApp({ strictContentType: true }).fetch(new Request('http://localhost/', {
+            method: 'POST',
+            headers: { 'content-type': '' },
+            body: new ReadableStream({ start: (controller) => controller.close() }),
+            duplex: 'half',
+        } as RequestInit));
+
+        expect(response.status).toEqual(415);
+    });
+
     it('should not check a request without a body', async () => {
         const app = createApp({ strictContentType: true });
 

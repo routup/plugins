@@ -16,7 +16,7 @@ Times every request and serves the metrics for Prometheus to scrape. The plugin 
 ## Requirements
 
 - Node.js 24 or later, ESM only
-- `routup` `^6.4.0` (peer dependency)
+- `routup` `^6.7.0` (peer dependency)
 - `prom-client` `>=15.0.0` (peer dependency, required: install it next to the plugin)
 
 ## Installation
@@ -59,9 +59,8 @@ Installing the plugin registers two metrics on prom-client's global `register`, 
 |-------|-------|
 | `method` | The request method |
 | `path` | The pattern of the route that handled the request, composed over every mount (`/api/users/:id` for `GET /api/users/42`); for a request no method-bound route handled, the raw path or [`unmatchedPath`](/prometheus/configuration#unmatchedpath) |
-| `status_code` | The status of the response the handlers after the plugin returned; when they returned none, the status of the response routup builds: `404`, or for an `OPTIONS` request the status of its `Allow` response |
+| `status_code` | The status of the response the handlers after the plugin returned; when they returned none, the status of the response routup builds: the status of an error no error handler answered (`500` unless the error sets one), else `404`, or for an `OPTIONS` request the status of its `Allow` response |
 
-- **Unanswered errors are recorded as `404`.** When a route throws and no [error handler](https://routup.dev/guide/error-handling) answers, routup builds the `500` after the plugin returned and does not tell the plugin about the error, so the request is labelled like a request no route matched: `404`, or for an `OPTIONS` request the status its `Allow` response would have had (normally `200`). Register an error handler after your routes to record the real status of errors.
 - **Requests without a route keep their URL.** A request no method-bound route handled, such as a `404`, a request answered by middleware or a method-less mount, or a scrape of `/metrics` itself, is labelled with its raw path: one series per distinct URL. Set [`unmatchedPath`](/prometheus/configuration#unmatchedpath) when the app is reachable by arbitrary paths.
 - **Mount order matters.** A request answered by a handler registered before the plugin is not timed.
 

@@ -31,12 +31,14 @@ export function createHandler<
 
 /**
  * The status of the response routup builds after the pipeline when no
- * handler answered: the `Allow` response of an `OPTIONS` request, else
- * a 404. A handler error no error handler answered ends up here too
- * (routup does not expose it), so it is labelled 404 instead of 500.
- * Upstream: routup/routup#1008
+ * handler answered: the error response of a pending error, the `Allow`
+ * response of an `OPTIONS` request, else a 404.
  */
 function buildFallbackStatus(event: IAppEvent) : number {
+    if (event.error) {
+        return event.error.status || 500;
+    }
+
     if (event.method === MethodName.OPTIONS) {
         return event.response.status || 200;
     }
