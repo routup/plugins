@@ -52,8 +52,8 @@
         "routup": "^6.3.0"
     },
     "devDependencies": {
-        "ilingo": "^6.2.1",
-        "routup": "^6.5.1"
+        "ilingo": "^6.2.3",
+        "routup": "^6.7.0"
     },
     "gitHead": "94d729e309c1eec0401afb4d8083f65ce3aa8e0b",
     "publishConfig": {
