@@ -4,7 +4,7 @@
     "packages/body": "4.4.0",
     "packages/cookie": "4.3.0",
     "packages/cors": "2.3.0",
-    "packages/decorators": "5.6.0",
+    "packages/decorators": "5.6.1",
     "packages/i18n": "5.3.0",
     "packages/logger": "2.3.0",
     "packages/prometheus": "4.4.0",
