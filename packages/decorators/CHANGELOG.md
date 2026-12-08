@@ -6,6 +6,13 @@
   * devDependencies
     * @routup/query bumped from ^2.3.0 to ^2.3.1
 
+## [5.6.1](https://github.com/routup/plugins/compare/decorators-v5.6.0...decorators-v5.6.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 6 updates ([#902](https://github.com/routup/plugins/issues/902)) ([48b89ea](https://github.com/routup/plugins/commit/48b89ea6640b8232f44e426261f55a5a431e4cf2))
+
 ## [5.6.0](https://github.com/routup/plugins/compare/decorators-v5.5.0...decorators-v5.6.0) (2026-11-30)
 
 
