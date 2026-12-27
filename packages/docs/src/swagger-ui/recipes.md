@@ -23,6 +23,12 @@ A URL is not fetched by the server: Swagger UI loads it in the browser, so it mu
 
 <<< @/../examples/swagger-ui/url-document.ts
 
+## Unified Schema View
+
+Swagger UI renders schemas with a different component per OpenAPI version. `unifiedJSONSchemaEnabled` opts in to one view for all of them, for the models list and the schemas of the operations. It needs a document with schemas to show a difference.
+
+<<< @/../examples/swagger-ui/unified-schema.ts
+
 ## Behind a Reverse Proxy
 
 The plugin sits under `/docs` in an app mounted at `/api`, and a proxy forwards `https://example.com/backend/*` to the app. `basePath` puts the proxy prefix in front of the mount path.

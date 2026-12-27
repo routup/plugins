@@ -13,6 +13,7 @@ import { app as oauth } from '../../../examples/swagger-ui/oauth';
 import { app as objectDocument } from '../../../examples/swagger-ui/object-document';
 import { app as quickStart } from '../../../examples/swagger-ui/quick-start';
 import { app as reverseProxy } from '../../../examples/swagger-ui/reverse-proxy';
+import { app as unifiedSchema } from '../../../examples/swagger-ui/unified-schema';
 import { app as urlDocument } from '../../../examples/swagger-ui/url-document';
 
 const DOCUMENT = fileURLToPath(new URL('../../../examples/swagger-ui/openapi.json', import.meta.url));
@@ -42,6 +43,22 @@ async function initializer(app: App, urlPath: string): Promise<string> {
 
     return response.text();
 }
+
+describe('unified-schema', () => {
+    it('passes the flag and the schemas to Swagger UI', async () => {
+        const source = await initializer(unifiedSchema, '/docs/swagger-initializer.js');
+
+        expect(source).toContain('"unifiedJSONSchemaEnabled": true');
+        expect(source).toContain('"Todo"');
+        expect(await initializer(quickStart, '/docs/swagger-initializer.js')).not.toContain('unifiedJSONSchemaEnabled');
+    });
+
+    it('names an option the bundled Swagger UI knows', async () => {
+        const response = await unifiedSchema.fetch(request('/docs/swagger-ui-bundle.js'));
+
+        expect(await response.text()).toContain('unifiedJSONSchemaEnabled');
+    });
+});
 
 describe('quick-start', () => {
     it('answers the HTML shell under the mount path, with and without a trailing slash', async () => {

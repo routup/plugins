@@ -18,6 +18,7 @@ relatedPlugins: [decorators]
 | `authAction` | `Record<string, any>` | none | Passed to `ui.authActions.authorize()` to authorize security schemes up front |
 | `oauth2RedirectUrl` | `string` | `oauth2-redirect.html` next to `<base href>` | OAuth redirect URL passed to Swagger UI; setting it also serves the OAuth redirect page |
 | `validatorUrl` | `string \| null` | Swagger UI's, `https://validator.swagger.io/validator` | Validator of the badge that `StandaloneLayout` shows for a document loaded by URL; `null` or `'none'` turns it off |
+| `unifiedJSONSchemaEnabled` | `boolean` | `false` | Renders the schemas of every OpenAPI version with one unified schema view, see [Unified Schema View](/swagger-ui/recipes#unified-schema-view) |
 | `csp` | `boolean \| string \| ContentSecurityPolicyInput` | `false` | Sends a `content-security-policy` header with every response |
 | `securityHeaders` | `boolean` | `false` | Sends `x-content-type-options`, `referrer-policy` and `x-frame-options` with every response |
 | `spec` | `Spec` | set from `document` | Replaced by the `document` argument when it is an object or a file; next to a URL document it is passed on as well |
