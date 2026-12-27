@@ -1,5 +1,12 @@
 # Change Log
 
+## [4.4.1](https://github.com/routup/plugins/compare/body-v4.4.0...body-v4.4.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **body:** keep the connection usable after a body over the limit ([#913](https://github.com/routup/plugins/issues/913)) ([c31673c](https://github.com/routup/plugins/commit/c31673c39681f41ea8299f33b0c79a02bea13229))
+
 ## [4.4.0](https://github.com/routup/plugins/compare/body-v4.3.0...body-v4.4.0) (2026-11-30)
 
 

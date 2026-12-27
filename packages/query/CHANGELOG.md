@@ -1,5 +1,12 @@
 # Change Log
 
+## [4.3.1](https://github.com/routup/plugins/compare/query-v4.3.0...query-v4.3.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 14 updates ([#909](https://github.com/routup/plugins/issues/909)) ([4dcc926](https://github.com/routup/plugins/commit/4dcc926698a12bff5e106a3c43db8c03133189ed))
+
 ## [4.3.0](https://github.com/routup/plugins/compare/query-v4.2.0...query-v4.3.0) (2026-11-30)
 
 

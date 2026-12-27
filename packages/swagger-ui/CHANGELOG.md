@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.5.0](https://github.com/routup/plugins/compare/swagger-ui-v5.4.0...swagger-ui-v5.5.0) (2026-12-27)
+
+
+### Features
+
+* accept trapi 3 and adopt pending dependency features ([#911](https://github.com/routup/plugins/issues/911)) ([9ffd952](https://github.com/routup/plugins/commit/9ffd952c382ae2f0536fda34d451292786d2c4e2))
+
 ## [5.4.0](https://github.com/routup/plugins/compare/swagger-ui-v5.3.0...swagger-ui-v5.4.0) (2026-11-30)
 
 
