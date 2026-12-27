@@ -1,6 +1,6 @@
 import { useDecoratorMeta, useDecoratorResponseOptions } from '../utils';
 
-export function DDeprecated() : any {
+export function DDeprecated(): ClassDecorator & MethodDecorator {
     return () => {};
 }
 
@@ -25,7 +25,7 @@ export function DReturns<T>(status: number | string, description?: string, examp
     return () => { };
 }
 
-export function DHidden() {
+export function DHidden(): ClassDecorator & MethodDecorator {
     return () => {};
 }
 
