@@ -15,6 +15,8 @@ permissions:
     packages: write
     contents: write
     pull-requests: write
+    # npm trusted publishing (OIDC); set up per package with `npx monoship trust`
+    id-token: write
 
 defaults:
     run:
@@ -60,5 +62,3 @@ jobs:
             -   name: Publish
                 if: steps.flags.outputs.should_publish == 'true'
                 uses: tada5hi/monoship@v2.4.0
-                with:
-                    token: ${{ secrets.NPM_TOKEN }}
