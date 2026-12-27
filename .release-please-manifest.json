@@ -1,10 +1,10 @@
 {
     "packages/assets": "6.3.0",
-    "packages/basic": "3.3.1",
-    "packages/body": "4.4.1",
+    "packages/basic": "3.3.2",
+    "packages/body": "4.4.2",
     "packages/cookie": "4.3.0",
     "packages/cors": "2.3.0",
-    "packages/decorators": "5.7.0",
+    "packages/decorators": "5.7.1",
     "packages/i18n": "5.3.0",
     "packages/logger": "2.3.0",
     "packages/prometheus": "4.4.0",
@@ -12,5 +12,5 @@
     "packages/rate-limit": "4.3.0",
     "packages/rate-limit-redis": "6.3.0",
     "packages/swagger-ui": "5.5.0",
-    "packages/upload": "0.1.0"
+    "packages/upload": "0.1.1"
 }

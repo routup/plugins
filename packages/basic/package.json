@@ -1,6 +1,6 @@
 {
     "name": "@routup/basic",
-    "version": "3.3.1",
+    "version": "3.3.2",
     "type": "module",
     "description": "Install body, cookie and query parsing in a routup app with one plugin and one dependency.",
     "exports": {
@@ -67,7 +67,7 @@
         "routup": "^6.7.0"
     },
     "dependencies": {
-        "@routup/body": "^4.4.1",
+        "@routup/body": "^4.4.2",
         "@routup/cookie": "^4.3.0",
         "@routup/query": "^4.3.1"
     },

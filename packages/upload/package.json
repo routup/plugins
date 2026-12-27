@@ -1,6 +1,6 @@
 {
     "name": "@routup/upload",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "type": "module",
     "description": "Receive multipart/form-data file uploads in a routup app: streamed, in memory or in temporary files, with safe limits.",
     "exports": {
