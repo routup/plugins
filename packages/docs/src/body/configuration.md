@@ -29,7 +29,7 @@ By default, `readRequestBody()` returns `{}` for a body of a media type no parse
 Every format takes `limit`: a number of bytes, or a string with the unit `b`, `kb`, `mb` or `gb` (1024-based, case-insensitive, such as `'100kb'` or `'1.5mb'`). Without `limit` there is no size limit.
 
 - A `content-length` header above the limit answers `413` before anything is read.
-- The limit is checked again against the decoded bytes while the body is read, so a missing or wrong `content-length`, or a compressed body that expands, does not get past it. The request answers `413` at once; up to 20 MB of the remaining body are read and thrown away, so that a keep-alive connection can serve the next request. When more is left, the Node.js server closes the connection after the answer.
+- The limit is checked again against the decoded bytes while the body is read, so a missing or wrong `content-length`, or a compressed body that expands, does not get past it. The request answers `413` at once; up to 20 MB of the remaining body are read and thrown away, so that a keep-alive connection can serve the next request. When more is left, the Node.js server closes an HTTP/1 connection after the answer.
 - A string with another unit is read as its leading number of bytes: `'2 MiB'` allows 2 bytes. A string without a leading number, such as `'large'`, makes every read answer `500`.
 
 ### Caching the Bytes

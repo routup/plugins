@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { Socket } from 'node:net';
 import { connect } from 'node:net';
 import { gzipSync } from 'node:zlib';
+import type { IAppEvent } from 'routup';
 import { App, defineCoreHandler, serve } from 'routup';
 import {
     afterEach,
@@ -22,16 +23,24 @@ afterEach(async () => {
     }
 });
 
+/**
+ * Waits until the discarding reached its cap, which then waits for the answer
+ * to end. Rejects, so that the answer is a 500, when that does not happen.
+ */
+async function untilGivenUp(event: IAppEvent): Promise<void> {
+    const { res } = event.request.runtime!.node!;
+    const listeners = res!.listenerCount('close');
+
+    await vi.waitFor(() => expect(res!.listenerCount('close')).toBeGreaterThan(listeners), { timeout: 4000 });
+}
+
 async function openConnection(): Promise<{ socket: Socket, received: () => string }> {
     const app = new App();
 
     app.use(body({ json: { limit: '100kb' } }));
     app.post('/slow', defineCoreHandler(async (event) => {
         await readRequestBody(event).catch(() => undefined);
-        // long enough to read and discard up to the cap
-        await new Promise((resolve) => {
-            setTimeout(resolve, 500);
-        });
+        await untilGivenUp(event);
 
         return 'slow answer';
     }));

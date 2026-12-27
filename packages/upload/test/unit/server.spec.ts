@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import type { App } from 'routup';
+import type { App, IAppEvent } from 'routup';
 import { serve } from 'routup';
 import {
     afterEach,
@@ -21,7 +21,6 @@ import {
     create,
     multipart,
     partHeader,
-    sleep,
 } from './utils';
 
 const MB = 1024 * 1024;
@@ -33,6 +32,17 @@ afterEach(async () => {
         await cleanup();
     }
 });
+
+/**
+ * Waits until the discarding reached its cap, which then waits for the answer
+ * to end. Rejects, so that the answer is a 500, when that does not happen.
+ */
+async function untilGivenUp(event: IAppEvent): Promise<void> {
+    const { res } = event.request.runtime!.node!;
+    const listeners = res!.listenerCount('close');
+
+    await vi.waitFor(() => expect(res!.listenerCount('close')).toBeGreaterThan(listeners), { timeout: 4000 });
+}
 
 async function listen(app: App): Promise<string> {
     const server = serve(app, {
@@ -215,12 +225,15 @@ describe('behind the Node.js server', () => {
         await vi.waitFor(() => expect(received()).toContain('HTTP/1.1 404 '));
     });
     it.each([
-        ['the answer', 0],
-        ['an answer that takes longer than the discarding', 500],
-    ])('closes the connection after %s when too much is left', async (_, delay) => {
+        ['the answer', false],
+        ['an answer that takes longer than the discarding', true],
+    ])('closes the connection after %s when too much is left', async (_, slow) => {
         const url = await listen(create({ limits: { fileSize: 100 } }, async (event) => {
             await useRequestFiles(event).catch(() => undefined);
-            await sleep(delay);
+
+            if (slow) {
+                await untilGivenUp(event);
+            }
 
             return 'answer';
         }));

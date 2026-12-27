@@ -30,17 +30,20 @@ export function createBodyCancel(request: IAppEvent['request']): CancelBody {
             });
         }
 
-        socket.end();
+        // closed already when the client went away
+        if (!socket.closed) {
+            socket.end();
 
-        await new Promise<void>((resolve) => {
-            const timer = setTimeout(resolve, LINGER_TIME);
+            await new Promise<void>((resolve) => {
+                const timer = setTimeout(resolve, LINGER_TIME);
 
-            timer.unref();
-            socket.once('close', () => {
-                clearTimeout(timer);
-                resolve();
+                timer.unref();
+                socket.once('close', () => {
+                    clearTimeout(timer);
+                    resolve();
+                });
             });
-        });
+        }
 
         socket.destroy();
         await reader.cancel();
