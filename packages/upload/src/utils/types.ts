@@ -14,3 +14,5 @@ export type NormalizedOptions = {
     directory: string;
     preservePath: boolean;
 };
+
+export type CancelBody = (reader: ReadableStreamDefaultReader<Uint8Array>) => Promise<void>;

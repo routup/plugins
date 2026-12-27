@@ -1,5 +1,10 @@
 import { App, defineCoreHandler } from 'routup';
-import { describe, expect, it } from 'vitest';
+import {
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 import uploadDefault, {
     upload,
     useRequestFields,
@@ -324,12 +329,8 @@ describe('limits', () => {
 
         expect((await status(app, post(body)))[0]).toBe(413);
 
-        await new Promise((resolve) => {
-            setTimeout(resolve, 100);
-        });
-
         // the discarded rest is bounded, see MAX_DISCARD_SIZE
-        expect(state.cancelled).toBe(true);
+        await vi.waitFor(() => expect(state.cancelled).toBe(true));
         expect(state.pulled).toBeLessThanOrEqual(25);
     });
 });

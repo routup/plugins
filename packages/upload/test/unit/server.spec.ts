@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import type { App } from 'routup';
+import type { App, IAppEvent } from 'routup';
 import { serve } from 'routup';
 import {
     afterEach,
@@ -32,6 +32,17 @@ afterEach(async () => {
         await cleanup();
     }
 });
+
+/**
+ * Waits until the discarding reached its cap, which then waits for the answer
+ * to end. Rejects, so that the answer is a 500, when that does not happen.
+ */
+async function untilGivenUp(event: IAppEvent): Promise<void> {
+    const { res } = event.request.runtime!.node!;
+    const listeners = res!.listenerCount('close');
+
+    await vi.waitFor(() => expect(res!.listenerCount('close')).toBeGreaterThan(listeners), { timeout: 4000 });
+}
 
 async function listen(app: App): Promise<string> {
     const server = serve(app, {
@@ -212,5 +223,41 @@ describe('behind the Node.js server', () => {
 
         socket.write('GET /next HTTP/1.1\r\nHost: localhost\r\n\r\n');
         await vi.waitFor(() => expect(received()).toContain('HTTP/1.1 404 '));
+    });
+    it.each([
+        ['the answer', false],
+        ['an answer that takes longer than the discarding', true],
+    ])('closes the connection after %s when too much is left', async (_, slow) => {
+        const url = await listen(create({ limits: { fileSize: 100 } }, async (event) => {
+            await useRequestFiles(event).catch(() => undefined);
+
+            if (slow) {
+                await untilGivenUp(event);
+            }
+
+            return 'answer';
+        }));
+        const { socket, received } = await openSocket(url);
+        // not once(): the client may still be sending and get an error first
+        const closed = new Promise((resolve) => {
+            socket.once('close', resolve);
+        });
+        const chunk = Buffer.alloc(MB, 'x');
+
+        socket.write(head(0).replace('Content-Length: 0', 'Transfer-Encoding: chunked'));
+
+        const start = partHeader({ name: 'a', fileName: 'a' });
+
+        socket.write(`${start.length.toString(16)}\r\n${start}\r\n`);
+
+        for (let i = 0; i < 40; i++) {
+            socket.write(`${chunk.byteLength.toString(16)}\r\n`);
+            socket.write(chunk);
+            socket.write('\r\n');
+        }
+
+        await closed;
+
+        expect(received()).toContain('answer');
     });
 });
