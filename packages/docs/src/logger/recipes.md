@@ -43,6 +43,8 @@ curl http://localhost:3000/
 # {"method":"GET","url":"/","status":200,"ms":0.2}
 ```
 
+Read the status with the `status` token, not from `response`: `response` is `undefined` when a handler threw and no error handler answered, while the token returns the status of the pending error.
+
 ## Write to a File
 
 `write` receives each line without a newline; here it appends to a file stream. The same shape sends lines to any stream or structured logger.

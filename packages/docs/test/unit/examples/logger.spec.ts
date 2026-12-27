@@ -127,6 +127,20 @@ describe('json-lines', () => {
             ms: expect.any(Number),
         });
     });
+
+    it('writes the status of an unanswered error and none for an unmatched path', async () => {
+        const lines = captureConsole();
+
+        jsonLines.get('/fail', defineCoreHandler(() => {
+            throw new Error('boom');
+        }));
+
+        await get(jsonLines, '/fail');
+        await get(jsonLines, '/missing');
+
+        expect(JSON.parse(lines[0]!)).toMatchObject({ url: '/fail', status: 500 });
+        expect(JSON.parse(lines[1]!)).not.toHaveProperty('status');
+    });
 });
 
 describe('extend-dev', () => {
