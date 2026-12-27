@@ -18,7 +18,7 @@
         "packages/rate-limit": {"component": "rate-limit" },
         "packages/rate-limit-redis": {"component": "rate-limit-redis" },
         "packages/swagger-ui": {"component": "swagger-ui" },
-        "packages/upload": {"component": "upload" }
+        "packages/upload": {"component": "upload", "initial-version": "0.1.0" }
     },
     "plugins": [
         {
