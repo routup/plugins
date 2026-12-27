@@ -19,10 +19,11 @@ export const GUIDE_PAGES: SidebarLink[] = [
  */
 export const PLUGIN_PAGES: SidebarPlugin[] = [
     plugin('basic', 'Bundles', ['index'], ['body', 'cookie', 'query', 'decorators']),
-    plugin('body', 'Request & response', ['index', 'configuration', 'helpers', 'recipes'], ['basic', 'decorators']),
+    plugin('body', 'Request & response', ['index', 'configuration', 'helpers', 'recipes'], ['basic', 'decorators', 'upload']),
     plugin('cookie', 'Request & response', ['index', 'configuration', 'helpers', 'recipes'], ['basic', 'decorators']),
     plugin('query', 'Request & response', ['index', 'configuration', 'helpers', 'recipes'], ['basic', 'decorators']),
     plugin('assets', 'Request & response', ['index', 'configuration', 'helpers', 'recipes']),
+    plugin('upload', 'Request & response', ['index', 'configuration', 'helpers', 'recipes'], ['body']),
     plugin('decorators', 'Routing patterns', ['index', 'controllers', 'parameters', 'configuration', 'helpers', 'recipes'], ['basic', 'body', 'cookie', 'query', 'swagger-ui']),
     plugin('swagger-ui', 'API documentation', ['index', 'configuration', 'helpers', 'recipes'], ['decorators']),
     plugin('cors', 'Operations', ['index', 'configuration', 'helpers', 'recipes'], ['body', 'cookie']),

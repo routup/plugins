@@ -1,0 +1,70 @@
+{
+    "name": "@routup/upload",
+    "version": "0.0.0",
+    "type": "module",
+    "description": "Receive multipart/form-data file uploads in a routup app: streamed, in memory or in temporary files, with safe limits.",
+    "exports": {
+        "./package.json": "./package.json",
+        ".": {
+            "types": "./dist/index.d.mts",
+            "import": "./dist/index.mjs"
+        }
+    },
+    "types": "./dist/index.d.mts",
+    "files": [
+        "assets/",
+        "dist/"
+    ],
+    "scripts": {
+        "build": "npm run build:js && npm run build:types",
+        "build:js": "rimraf ./dist && tsdown",
+        "build:types": "tsc --noEmit -p tsconfig.build.json",
+        "test": "vitest run --config ./test/vitest.config.ts",
+        "test:coverage": "vitest run --config ./test/vitest.config.ts --coverage",
+        "lint": "eslint ./src",
+        "lint:fix": "npm run lint -- --fix"
+    },
+    "author": {
+        "name": "Peter Placzek",
+        "email": "contact@tada5hi.net",
+        "url": "https://github.com/tada5hi"
+    },
+    "license": "MIT",
+    "keywords": [
+        "upload",
+        "file-upload",
+        "multipart",
+        "form-data",
+        "busboy",
+        "streaming",
+        "api",
+        "rest",
+        "http",
+        "router",
+        "api-router",
+        "route",
+        "routing"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/routup/plugins.git",
+        "directory": "packages/upload"
+    },
+    "bugs": {
+        "url": "https://github.com/routup/plugins/issues"
+    },
+    "homepage": "https://github.com/routup/plugins#readme",
+    "dependencies": {
+        "busboy": "^1.6.0"
+    },
+    "peerDependencies": {
+        "routup": "^6.7.0"
+    },
+    "devDependencies": {
+        "@types/busboy": "^1.5.4",
+        "routup": "^6.7.0"
+    },
+    "publishConfig": {
+        "access": "public"
+    }
+}

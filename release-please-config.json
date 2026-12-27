@@ -17,7 +17,8 @@
         "packages/query": {"component": "query" },
         "packages/rate-limit": {"component": "rate-limit" },
         "packages/rate-limit-redis": {"component": "rate-limit-redis" },
-        "packages/swagger-ui": {"component": "swagger-ui" }
+        "packages/swagger-ui": {"component": "swagger-ui" },
+        "packages/upload": {"component": "upload" }
     },
     "plugins": [
         {

@@ -1,0 +1,155 @@
+import type { IAppEvent } from 'routup';
+import { createError } from 'routup';
+import { StateSymbol } from '../constants';
+import { Parser } from '../parser';
+import type { IFileStorage } from '../storage';
+import { DiskStorage, MemoryStorage } from '../storage';
+import type { Fields, UploadFile } from '../types';
+import type { NormalizedOptions } from '../utils';
+import { noop, normalizeOptions } from '../utils';
+import type { Form } from './types';
+
+function addField(fields: Fields, name: string, value: string): void {
+    const existing = fields[name];
+
+    if (existing === undefined) {
+        fields[name] = value;
+    } else if (Array.isArray(existing)) {
+        existing.push(value);
+    } else {
+        fields[name] = [existing, value];
+    }
+}
+
+/**
+ * The upload of one request: which options apply, who reads the body, and
+ * what has to be removed afterwards.
+ */
+export class UploadState {
+    options: NormalizedOptions;
+
+    #parser: Parser | undefined;
+
+    #storage: IFileStorage | undefined;
+
+    #form: Promise<Form> | undefined;
+
+    #closed = false;
+
+    constructor(options: NormalizedOptions) {
+        this.options = options;
+    }
+
+    /**
+     * Claims the body for `readRequestParts()`.
+     */
+    openParts(event: IAppEvent): Parser {
+        if (this.#form) {
+            throw createError({
+                statusCode: 500,
+                message: 'readRequestParts() cannot be combined with useRequestFiles(), useRequestFile() or useRequestFields().',
+            });
+        }
+
+        if (this.#parser) {
+            throw createError({
+                statusCode: 500,
+                message: 'readRequestParts() can be called only once per request.',
+            });
+        }
+
+        return this.#openParser(event);
+    }
+
+    /**
+     * The parsed form. The promise is cached, so concurrent calls share it.
+     */
+    form(event: IAppEvent): Promise<Form> {
+        if (!this.#form) {
+            this.#form = this.#readForm(event);
+        }
+
+        return this.#form;
+    }
+
+    /**
+     * Ends an upload that is still being read and removes temporary files.
+     */
+    async close(): Promise<void> {
+        this.#closed = true;
+        this.#parser?.release();
+
+        await this.#form?.catch(noop);
+        await this.#storage?.cleanup();
+    }
+
+    #openParser(event: IAppEvent): Parser {
+        if (this.#closed) {
+            throw createError({
+                statusCode: 500,
+                message: 'The upload must be read before the upload() plugin is done with the request.',
+            });
+        }
+
+        this.#parser = new Parser(event, this.options);
+
+        return this.#parser;
+    }
+
+    async #readForm(event: IAppEvent): Promise<Form> {
+        if (this.#parser) {
+            throw createError({
+                statusCode: 500,
+                message: 'The request body is already read by readRequestParts().',
+            });
+        }
+
+        const parser = this.#openParser(event);
+        const { storage: type, directory } = this.options;
+        const storage = type === 'disk' ? new DiskStorage(directory) : new MemoryStorage();
+
+        this.#storage = storage;
+
+        const files: UploadFile[] = [];
+        // no prototype: a field may be named `__proto__`
+        const fields: Fields = Object.create(null);
+
+        try {
+            for await (const part of parser) {
+                if (part.type === 'file') {
+                    files.push(await storage.save(part));
+                } else {
+                    addField(fields, part.field, part.value);
+                }
+            }
+        } catch (e) {
+            await storage.cleanup();
+
+            throw e;
+        }
+
+        return { files, fields };
+    }
+}
+
+let defaults: NormalizedOptions | undefined;
+
+/**
+ * The state of the request. Without the plugin it uses the default options,
+ * which leave nothing to clean up.
+ */
+export function useUploadState(event: IAppEvent): UploadState {
+    const existing = event.store[StateSymbol] as UploadState | undefined;
+
+    if (existing) {
+        return existing;
+    }
+
+    defaults ??= normalizeOptions();
+
+    const state = new UploadState(defaults);
+
+    event.store[StateSymbol] = state;
+
+    return state;
+}

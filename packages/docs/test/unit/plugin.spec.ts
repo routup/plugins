@@ -27,7 +27,7 @@ describe('PLUGIN_PAGE_PATTERN', () => {
         const files = globSync(PLUGIN_PAGE_PATTERN, { cwd: srcRoot });
 
         expect(files.sort()).toEqual(PLUGIN_PAGES.map((item) => `${item.name}/index.md`).sort());
-        expect(files).toHaveLength(13);
+        expect(files).toHaveLength(14);
         expect(files.filter((file) => file.startsWith('guide/'))).toEqual([]);
         expect(globSync('guide/*.md', { cwd: srcRoot })).toContain('guide/getting-started.md');
     });

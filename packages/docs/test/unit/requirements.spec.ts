@@ -167,7 +167,7 @@ describe('requirements', () => {
             });
         }
 
-        expect(expected.size).toBe(13);
+        expect(expected.size).toBe(14);
         expect(Object.fromEntries(rows)).toEqual(Object.fromEntries(expected));
     });
 

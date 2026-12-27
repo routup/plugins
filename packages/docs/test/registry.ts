@@ -220,4 +220,11 @@ export const PLUGINS: PluginDocs[] = [
             { type: 'ContentSecurityPolicyInput', heading: '`csp`' },
         ],
     },
+    {
+        name: 'upload',
+        optionsType: 'Options',
+        optionsPage: 'configuration.md',
+        apiPages: ['helpers.md'],
+        nestedOptions: [{ type: 'Limits', heading: '`limits`' }],
+    },
 ];

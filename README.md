@@ -26,6 +26,7 @@ routup keeps its core small. Install only the plugins you need, register them wi
 | Concern | Without a plugin | With routup plugins |
 |---|---|---|
 | **Request body** | Read `event.request`, branch on `content-type`, decode JSON or form data yourself | `readRequestBody(event)` parses JSON and urlencoded bodies by default (text and raw on request), once per request, with an optional size `limit` |
+| **File uploads** | Buffer `request.formData()` without limits, or wire a parser to the body stream | `readRequestParts(event)` streams each file to its destination, `useRequestFiles(event)` collects them in memory or temporary files; size and count limits are on by default |
 | **Cookies and query** | Split the `cookie` header and parse `?a[b]=1` by hand on every route | `useRequestCookie(event, 'session')` and `useRequestQuery(event)` return parsed values cached on the event; `setResponseCookie()` writes `Set-Cookie` |
 | **CORS** | Answer `OPTIONS` preflights and set `Access-Control-*` headers on every response | `cors({ origin, credentials })` answers preflights with `204` and adds the headers to every other response |
 | **Abuse protection** | Count requests per client and reject the excess | `rateLimit({ windowMs, max })` answers `429` with rate limit headers; `@routup/rate-limit-redis` shares the counters across instances |
@@ -99,6 +100,7 @@ serve(app, { port: 3000 });
 | [@routup/rate-limit](https://plugins.routup.dev/rate-limit/) | [![npm](https://img.shields.io/npm/v/@routup/rate-limit)](https://www.npmjs.com/package/@routup/rate-limit) | Limit how many requests each client can make per time window, with RateLimit headers and pluggable stores. |
 | [@routup/rate-limit-redis](https://plugins.routup.dev/rate-limit-redis/) | [![npm](https://img.shields.io/npm/v/@routup/rate-limit-redis)](https://www.npmjs.com/package/@routup/rate-limit-redis) | Share @routup/rate-limit hit counters across processes and instances by storing them in Redis. |
 | [@routup/swagger-ui](https://plugins.routup.dev/swagger-ui/) | [![npm](https://img.shields.io/npm/v/@routup/swagger-ui)](https://www.npmjs.com/package/@routup/swagger-ui) | Serve Swagger UI for an OpenAPI document (file, object or URL) under any path of a routup app. |
+| [@routup/upload](https://plugins.routup.dev/upload/) | [![npm](https://img.shields.io/npm/v/@routup/upload)](https://www.npmjs.com/package/@routup/upload) | Receive multipart/form-data file uploads in a routup app: streamed, in memory or in temporary files, with safe limits. |
 
 Options, helpers and recipes of every package are on the [documentation site](https://plugins.routup.dev), which starts with [Getting Started](https://plugins.routup.dev/guide/getting-started) and [Combining Plugins](https://plugins.routup.dev/guide/combining). Each package README has its pitch and a quick start; the source of a package is under `packages/<name>`. [routup.dev](https://routup.dev) documents routup itself.
 
