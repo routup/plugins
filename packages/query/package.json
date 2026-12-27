@@ -57,7 +57,7 @@
     },
     "dependencies": {
         "@types/qs": "^6.15.1",
-        "qs": "^6.17.1"
+        "qs": "^6.17.2"
     },
     "devDependencies": {
         "routup": "^6.7.0"
