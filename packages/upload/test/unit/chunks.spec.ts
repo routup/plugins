@@ -8,6 +8,7 @@ import {
     describe,
     expect,
     it,
+    vi,
 } from 'vitest';
 import type { FileChunk } from '../../src';
 import { readRequestChunks, useRequestFiles } from '../../src';
@@ -248,8 +249,7 @@ describe('readRequestChunks()', () => {
 
         expect(await send(app, body)).toEqual([200, 'left']);
 
-        await sleep(100);
-        expect(state.cancelled).toBe(true);
+        await vi.waitFor(() => expect(state.cancelled).toBe(true));
         expect(state.pulled).toBeLessThanOrEqual(25);
     });
 
@@ -284,8 +284,7 @@ describe('readRequestChunks()', () => {
 
         expect(await send(app, body)).toEqual([200, 'done']);
 
-        await sleep(100);
-        expect(state.cancelled).toBe(true);
+        await vi.waitFor(() => expect(state.cancelled).toBe(true));
         await expect(file!.text()).rejects.toThrow('no longer read');
         await expect(parts!.next()).rejects.toThrow('no longer read');
     });
@@ -508,9 +507,7 @@ describe('streaming into the response', () => {
         const response = await app.fetch(post(body));
 
         await response.body!.cancel();
-        await sleep(100);
-
-        expect(state.cancelled).toBe(true);
+        await vi.waitFor(() => expect(state.cancelled).toBe(true));
     });
 
     it.each([
@@ -530,9 +527,7 @@ describe('streaming into the response', () => {
         ]);
 
         expect((await send(app, body))[0]).toBe(status);
-        await sleep(100);
-
-        expect(state.cancelled).toBe(true);
+        await vi.waitFor(() => expect(state.cancelled).toBe(true));
     });
 
     it('sends a file through a transform', async () => {
@@ -574,9 +569,7 @@ describe('an aborted request', () => {
         }, 20);
 
         await app.fetch(request).catch(() => undefined);
-        await sleep(20);
-
         expect(aborted).toBe(true);
-        expect(cancelled).toBe(true);
+        await vi.waitFor(() => expect(cancelled).toBe(true));
     });
 });

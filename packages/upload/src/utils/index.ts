@@ -1,3 +1,4 @@
+export * from './connection';
 export * from './noop';
 export * from './normalize-options';
 export * from './parse-size';

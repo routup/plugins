@@ -80,7 +80,7 @@ With `storage: 'disk'`, the files of a request are in a directory of their own t
 | `415` | A `content-type` other than `multipart/form-data`, or a compressed body |
 | `500` | A temporary file could not be written, or a helper is used in a way it does not support; the message names it |
 
-The errors are thrown from the helper, or from the file stream that is being read, so an [error handler](https://routup.dev/guide/error-handling) can answer them. After an error while the body is read, or when you leave the loop early, up to 20 MB of the remaining body are read and thrown away, so that the connection can serve the next request.
+The errors are thrown from the helper, or from the file stream that is being read, so an [error handler](https://routup.dev/guide/error-handling) can answer them. After an error while the body is read, or when you leave the loop early, up to 20 MB of the remaining body are read and thrown away, so that the connection can serve the next request. When more is left, the Node.js server closes the connection after the answer.
 
 ## Next Steps
 

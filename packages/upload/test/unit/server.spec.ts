@@ -21,6 +21,7 @@ import {
     create,
     multipart,
     partHeader,
+    sleep,
 } from './utils';
 
 const MB = 1024 * 1024;
@@ -212,5 +213,38 @@ describe('behind the Node.js server', () => {
 
         socket.write('GET /next HTTP/1.1\r\nHost: localhost\r\n\r\n');
         await vi.waitFor(() => expect(received()).toContain('HTTP/1.1 404 '));
+    });
+    it.each([
+        ['the answer', 0],
+        ['an answer that takes longer than the discarding', 500],
+    ])('closes the connection after %s when too much is left', async (_, delay) => {
+        const url = await listen(create({ limits: { fileSize: 100 } }, async (event) => {
+            await useRequestFiles(event).catch(() => undefined);
+            await sleep(delay);
+
+            return 'answer';
+        }));
+        const { socket, received } = await openSocket(url);
+        // not once(): the client may still be sending and get an error first
+        const closed = new Promise((resolve) => {
+            socket.once('close', resolve);
+        });
+        const chunk = Buffer.alloc(MB, 'x');
+
+        socket.write(head(0).replace('Content-Length: 0', 'Transfer-Encoding: chunked'));
+
+        const start = partHeader({ name: 'a', fileName: 'a' });
+
+        socket.write(`${start.length.toString(16)}\r\n${start}\r\n`);
+
+        for (let i = 0; i < 40; i++) {
+            socket.write(`${chunk.byteLength.toString(16)}\r\n`);
+            socket.write(chunk);
+            socket.write('\r\n');
+        }
+
+        await closed;
+
+        expect(received()).toContain('answer');
     });
 });

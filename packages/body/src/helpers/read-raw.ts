@@ -2,7 +2,7 @@ import type { IAppEvent } from 'routup';
 import { createError } from 'routup';
 import { RawBodySymbol } from '../constants';
 import type { BaseOptions } from '../types';
-import { discard, parseSize } from '../utils';
+import { createBodyCancel, discard, parseSize } from '../utils';
 import { readRequestBodyStream } from './read-stream';
 
 /**
@@ -46,7 +46,7 @@ export async function readRequestBodyRaw(
 
             if (limit !== undefined && totalSize > limit) {
                 // Not awaited: the client gets the answer right away.
-                void discard(reader);
+                void discard(reader, createBodyCancel(event.request));
 
                 throw createError({
                     statusCode: 413,

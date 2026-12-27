@@ -4,8 +4,8 @@ import type { IAppEvent } from 'routup';
 import { assertRequestContentType, createError, hasRequestBody } from 'routup';
 import { DEFAULT_LIMITS } from '../constants';
 import type { Chunk } from '../types';
-import type { NormalizedOptions } from '../utils';
-import { noop, parseSize } from '../utils';
+import type { CancelBody, NormalizedOptions } from '../utils';
+import { createBodyCancel, noop, parseSize } from '../utils';
 import { ParserFile } from './file';
 
 /**
@@ -36,6 +36,8 @@ export class Parser {
     readonly #options: NormalizedOptions;
 
     readonly #signal: AbortSignal;
+
+    readonly #cancelBody: CancelBody;
 
     readonly #body: ReadableStream<Uint8Array>;
 
@@ -96,6 +98,7 @@ export class Parser {
 
         this.#options = options;
         this.#signal = event.signal;
+        this.#cancelBody = createBodyCancel(event.request);
         this.#body = body as ReadableStream<Uint8Array>;
         this.#busboy = this.#createBusboy(event.headers.get('content-type')!);
     }
@@ -381,7 +384,7 @@ export class Parser {
                 discarded += value.byteLength;
             }
 
-            await reader.cancel();
+            await this.#cancelBody(reader);
         } catch {
             // the body failed: nothing left to read
         }
