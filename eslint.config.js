@@ -1,4 +1,18 @@
+import { registerHooks } from 'node:module';
 import config from '@tada5hi/eslint-config';
+
+// typescript-eslint parses with the classic (JS) compiler API, which
+// typescript@7 does not ship: inside the ESLint process, resolve
+// `typescript` to the dev-only TypeScript 6 alias.
+registerHooks({
+    resolve(specifier, context, nextResolve) {
+        if (specifier === 'typescript' || specifier.startsWith('typescript/lib/')) {
+            return nextResolve(`typescript6${specifier.slice('typescript'.length)}`, context);
+        }
+
+        return nextResolve(specifier, context);
+    },
+});
 
 export default [
     ...await config(),

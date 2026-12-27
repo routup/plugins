@@ -6,7 +6,8 @@ export const app = new App();
 app.use(logger((tokens, event, response) => JSON.stringify({
     method: event.method,
     url: tokens.url?.(event, response),
-    status: response?.status,
+    // also the status of an error no handler answered; left out for an unmatched path
+    status: Number(tokens.status?.(event, response)) || undefined,
     ms: Number(tokens['response-time']?.(event, response, '1')),
 })));
 

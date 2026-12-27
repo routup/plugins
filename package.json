@@ -46,8 +46,9 @@
         "nx": "^24.1.1",
         "rimraf": "^6.1.6",
         "tsdown": "^0.23.11",
-        "typescript": "6.0.3",
+        "typescript": "^7.1.2",
         "typescript-eslint": "^8.77.0",
+        "typescript6": "npm:typescript@^6.0.3",
         "unplugin-swc": "^2.0.0",
         "vitest": "^5.1.2"
     },
@@ -65,5 +66,13 @@
     },
     "peerDependencies": {
         "routup": "^6.3.0"
+    },
+    "overrides": {
+        "nx": {
+            "typescript": "$typescript"
+        },
+        "typescript-eslint": {
+            "typescript": "$typescript"
+        }
     }
 }

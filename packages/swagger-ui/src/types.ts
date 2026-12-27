@@ -47,6 +47,14 @@ export type UIOptions = SwaggerConfigs & {
     validatorUrl?: string | null,
 
     /**
+     * Render the schemas of every OpenAPI version with the unified schema
+     * view of Swagger UI instead of the view of that version.
+     *
+     * default: false
+     */
+    unifiedJSONSchemaEnabled?: boolean,
+
+    /**
      * Set a `content-security-policy` header on every response.
      * `true` sets the recommended policy (see `buildContentSecurityPolicy`),
      * an object sets the recommended policy with its sources added

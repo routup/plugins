@@ -47,14 +47,15 @@ function formatPeer(name: string, range: string): string {
 
 /**
  * Rows of the Requirements table: package, routup range, other peers.
- * A peer is a backticked name, optionally followed by a backticked range.
+ * A peer is a backticked name, optionally followed by a backticked range;
+ * the `||` of a range is escaped as `\|\|` inside the table.
  */
 function readRequirementRows(markdown: string): Map<string, { routup: string; peers: string[] }> {
     const section = /^## Requirements\r?\n([\s\S]*?)(?=^## )/m.exec(markdown)?.[1] ?? '';
     const rows = new Map<string, { routup: string; peers: string[] }>();
 
     for (const line of section.split(/\r?\n/)) {
-        const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
+        const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((cell) => cell.replaceAll('\\|', '|').trim());
 
         if (cells.length !== 3 || !cells[0]?.includes(`\`${WORKSPACE_SCOPE}`)) {
             continue;
@@ -80,7 +81,8 @@ type RangeStatement = {
 };
 
 const PACKAGE_NAME = String.raw`(?:@[a-z0-9-]+\/)?[a-z0-9][a-z0-9._-]*`;
-const RANGE = String.raw`[\^~<>=\d][^\s\`,;)]*`;
+const COMPARATOR = String.raw`[\^~<>=\d][^\s\`,;)]*`;
+const RANGE = String.raw`${COMPARATOR}(?: \|\| ${COMPARATOR})*`;
 
 /**
  * Version ranges a text states for a package: `` `name` `range` `` or
@@ -133,6 +135,10 @@ describe('readRangeStatements', () => {
             { name: 'routup', range: '^6.3.0' },
             { name: 'prom-client', range: '>=15.0.0' },
             { name: 'ioredis', range: '^6' },
+        ]);
+        expect(readRangeStatements('`@trapi/core` `^2.3.0 || ^3.0.0` and `@trapi/swagger@^2 || ^3`')).toEqual([
+            { name: '@trapi/core', range: '^2.3.0 || ^3.0.0' },
+            { name: '@trapi/swagger', range: '^2 || ^3' },
         ]);
         expect(readRangeStatements('`@routup/rate-limit` `^4.0.3`, `@routup/assets@^6.0.0`')).toEqual([
             { name: '@routup/rate-limit', range: '^4.0.3' },
