@@ -3,7 +3,7 @@ import type { Busboy } from 'busboy';
 import type { IAppEvent } from 'routup';
 import { assertRequestContentType, createError, hasRequestBody } from 'routup';
 import { DEFAULT_LIMITS } from '../constants';
-import type { Part } from '../types';
+import type { Chunk } from '../types';
 import type { NormalizedOptions } from '../utils';
 import { noop, parseSize } from '../utils';
 import { ParserFile } from './file';
@@ -28,8 +28,8 @@ function malformed(cause: unknown) {
 }
 
 /**
- * Splits the body of a request into its parts. The body is only read while a
- * consumer waits for a part or reads a file, so a slow consumer slows down
+ * Splits the body of a request into its files and fields. The body is only read while a
+ * consumer waits for a chunk or reads a file, so a slow consumer slows down
  * the client.
  */
 export class Parser {
@@ -41,7 +41,7 @@ export class Parser {
 
     readonly #busboy: Busboy;
 
-    readonly #queue: Part[] = [];
+    readonly #queue: Chunk[] = [];
 
     #current: ParserFile | undefined;
 
@@ -98,16 +98,16 @@ export class Parser {
         this.#busboy = this.#createBusboy(event.headers.get('content-type')!);
     }
 
-    async* [Symbol.asyncIterator](): AsyncGenerator<Part, void, undefined> {
+    async* [Symbol.asyncIterator](): AsyncGenerator<Chunk, void, undefined> {
         try {
             for (;;) {
-                const part = await this.#next();
+                const chunk = await this.#next();
 
-                if (!part) {
+                if (!chunk) {
                     return;
                 }
 
-                yield part;
+                yield chunk;
             }
         } finally {
             this.stop();
@@ -138,7 +138,7 @@ export class Parser {
         this.stop();
     }
 
-    async #next(): Promise<Part | undefined> {
+    async #next(): Promise<Chunk | undefined> {
         this.#current?.skip();
         this.#current = undefined;
 
@@ -157,15 +157,15 @@ export class Parser {
             throw this.#error;
         }
 
-        const part = this.#queue.shift();
+        const chunk = this.#queue.shift();
 
-        if (part instanceof ParserFile) {
-            this.#current = part;
+        if (chunk instanceof ParserFile) {
+            this.#current = chunk;
         }
 
         this.#wakePump();
 
-        return part;
+        return chunk;
     }
 
     #createBusboy(contentType: string): Busboy {
@@ -260,12 +260,12 @@ export class Parser {
         return instance;
     }
 
-    #push(part: Part): void {
+    #push(chunk: Chunk): void {
         if (this.#error) {
             return;
         }
 
-        this.#queue.push(part);
+        this.#queue.push(chunk);
         this.#wakeConsumer();
     }
 
@@ -288,9 +288,9 @@ export class Parser {
         this.#error = error;
         this.#signal.removeEventListener('abort', this.#onAbort);
 
-        for (const part of [this.#current, ...this.#queue]) {
-            if (part instanceof ParserFile) {
-                part.fail(error);
+        for (const chunk of [this.#current, ...this.#queue]) {
+            if (chunk instanceof ParserFile) {
+                chunk.fail(error);
             }
         }
 
@@ -348,14 +348,14 @@ export class Parser {
     }
 
     /**
-     * Resolves once busboy took the chunk, which waits for the consumer of a
-     * file, and every part in it was requested.
+     * Resolves once busboy took the bytes, which waits for the consumer of a
+     * file, and every chunk in them was requested.
      */
-    async #write(chunk: Uint8Array): Promise<void> {
+    async #write(bytes: Uint8Array): Promise<void> {
         await new Promise<void>((resolve) => {
             // a destroyed busboy does not call back
             this.#abandonWrite = resolve;
-            this.#busboy.write(chunk, () => resolve());
+            this.#busboy.write(bytes, () => resolve());
         });
 
         while (!this.#error && this.#queue.length > 0) {

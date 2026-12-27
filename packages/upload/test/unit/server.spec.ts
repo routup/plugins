@@ -15,7 +15,7 @@ import {
     it,
     vi,
 } from 'vitest';
-import { readRequestParts, useRequestFiles } from '../../src';
+import { readRequestChunks, useRequestFiles } from '../../src';
 import {
     BOUNDARY,
     create,
@@ -80,7 +80,7 @@ describe('behind the Node.js server', () => {
         const url = await listen(create({ limits: { fileSize: '50mb', totalSize: '50mb' } }, async (event) => {
             const output: string[] = [];
 
-            for await (const part of readRequestParts(event)) {
+            for await (const part of readRequestChunks(event)) {
                 if (part.type === 'field') {
                     output.push(part.value);
 
@@ -122,7 +122,7 @@ describe('behind the Node.js server', () => {
     it('streams a file into its own response', async () => {
         const content = randomBytes(4 * MB);
         const url = await listen(create(undefined, async (event) => {
-            const { value } = await readRequestParts(event).next();
+            const { value } = await readRequestChunks(event).next();
 
             return value?.type === 'file' ? value.stream() : null;
         }));
@@ -145,7 +145,7 @@ describe('behind the Node.js server', () => {
         const started = Promise.withResolvers<void>();
 
         const url = await listen(create(undefined, async (event) => {
-            for await (const part of readRequestParts(event)) {
+            for await (const part of readRequestChunks(event)) {
                 if (part.type === 'file') {
                     await pipeline(part.readable(), new Writable({
                         write(_chunk, _encoding, cb) {
@@ -191,7 +191,7 @@ describe('behind the Node.js server', () => {
         ['after leaving the parts early', {}, 200],
     ])('answers the next request of the connection %s', async (_, options, status) => {
         const url = await listen(create(options, async (event) => {
-            for await (const _part of readRequestParts(event)) {
+            for await (const _part of readRequestChunks(event)) {
                 if (status === 200) {
                     break;
                 }

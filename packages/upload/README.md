@@ -25,7 +25,7 @@ You pipe a file straight to its destination or get it complete; limits, aborted 
 
 | Concern | Without it | With @routup/upload |
 |---------|------------|---------------------|
-| Large files | `formData()` buffers everything | `readRequestParts(event)` streams each file; the body is read only as fast as you write it |
+| Large files | `formData()` buffers everything | `readRequestChunks(event)` streams each file; the body is read only as fast as you write it |
 | Limits | Count files, fields and bytes yourself | Finite defaults for file, field and total size and for the number of files and fields; 413 when exceeded |
 | Complete files | Collect chunks, name and remove temporary files | `useRequestFiles(event)` keeps them in memory, or with `storage: 'disk'` in private files removed after the request |
 | Broken uploads | A truncated body or an aborted client leaves a pending promise or an uncaught stream error | The open file stream and the helper fail with one error, 400 |
@@ -78,7 +78,7 @@ The full reference lives on [plugins.routup.dev](https://plugins.routup.dev/uplo
 
 - [Overview](https://plugins.routup.dev/upload/): streaming, temporary files, untrusted input and the error responses
 - [Configuration](https://plugins.routup.dev/upload/configuration): the limits, the storage and the temporary directory
-- [Helpers](https://plugins.routup.dev/upload/helpers): `readRequestParts()`, `useRequestFiles()`, `useRequestFile()`, `useRequestFields()` and the types
+- [Helpers](https://plugins.routup.dev/upload/helpers): `readRequestChunks()`, `useRequestFiles()`, `useRequestFile()`, `useRequestFields()` and the types
 - [Recipes](https://plugins.routup.dev/upload/recipes): forward to another service, stream into the response, keep files on disk, a limit per path
 
 ## License

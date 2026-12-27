@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { createError, isError } from 'routup';
-import type { FilePart, UploadFile } from '../types';
+import type { FileChunk, UploadFile } from '../types';
 import { DiskFile } from './disk-file';
 import type { IFileStorage } from './types';
 
@@ -23,16 +23,16 @@ export class DiskStorage implements IFileStorage {
         this.#parent = parent;
     }
 
-    async save(part: FilePart): Promise<UploadFile> {
+    async save(chunk: FileChunk): Promise<UploadFile> {
         try {
             this.#directory ??= await mkdtemp(join(this.#parent, 'routup-upload-'));
 
             const path = join(this.#directory, randomUUID());
             const target = createWriteStream(path, { flags: 'wx', mode: 0o600 });
 
-            await pipeline(part.readable(), target);
+            await pipeline(chunk.readable(), target);
 
-            return new DiskFile(part, {
+            return new DiskFile(chunk, {
                 path,
                 size: target.bytesWritten,
                 opening: this.#opening,

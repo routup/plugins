@@ -10,7 +10,7 @@ Writing a file to disk while it arrives is on the [Overview](/upload/#stream-to-
 
 ## Forward to Another Service
 
-`part.stream()` is a request body for `fetch()`. The file goes to the storage service while the client is still sending it, and a slow service slows down the client.
+`chunk.stream()` is a request body for `fetch()`. The file goes to the storage service while the client is still sending it, and a slow service slows down the client.
 
 <<< @/../examples/upload/forward.ts
 
@@ -20,7 +20,7 @@ curl -X POST http://localhost:3000/documents -F file=@report.pdf
 ```
 
 - When the client goes away or a limit is exceeded, the stream fails and with it the `fetch()`, so the service sees an incomplete request, not a complete file.
-- A storage SDK that takes a Node.js stream gets `part.readable()`. The size is not known in advance: use the multipart upload of the SDK, such as `Upload` of `@aws-sdk/lib-storage` for S3.
+- A storage SDK that takes a Node.js stream gets `chunk.readable()`. The size is not known in advance: use the multipart upload of the SDK, such as `Upload` of `@aws-sdk/lib-storage` for S3.
 
 ## Stream Into the Response
 
@@ -32,7 +32,7 @@ A handler can return the stream of a file that is still being received, here com
 curl -X POST http://localhost:3000/compress -F file=@access.log -o access.log.gz
 ```
 
-Take the part with `next()` and use `stream()`, not `readable()`. Leaving a `for await` loop, also with `return`, ends the upload and its streams. The parts after the file are ignored.
+Take the chunk with `next()` and use `stream()`, not `readable()`. Leaving a `for await` loop, also with `return`, ends the upload and its streams. The chunks after the file are ignored.
 
 The status is sent before the file is complete: when a limit is exceeded later, the response breaks off instead of answering `413`.
 

@@ -1,6 +1,6 @@
 ---
 title: Upload Helpers
-description: Functions and types exported by @routup/upload for reading uploaded files, fields and parts.
+description: Functions and types exported by @routup/upload for reading uploaded files, fields and chunks.
 relatedPlugins: [body]
 ---
 
@@ -16,19 +16,19 @@ Creates the plugin. It is also the default export.
 declare function upload(options?: Options): Plugin;
 ```
 
-## `readRequestParts()`
+## `readRequestChunks()`
 
-Iterates over the files and fields in the order the client sent them, while the body arrives. [Stream to the Destination](/upload/#stream-to-the-destination) shows it.
+Iterates over the files and fields in the order the client sent them, while the body arrives. Each chunk is one whole file or field, not a piece of one: the content of a file is its stream. [Stream to the Destination](/upload/#stream-to-the-destination) shows it.
 
 ```typescript
-declare function readRequestParts(
+declare function readRequestChunks(
     event: IAppEvent,
-): AsyncGenerator<Part, void, undefined>;
+): AsyncGenerator<Chunk, void, undefined>;
 ```
 
 - `upload()` must be registered before the route: it ends the upload when the handler is done.
-- The body is read only while you wait for a part or read a file. Behind the Node.js server, a few 64 kB chunks are buffered on the way.
-- Read a file before you request the next part, and `await` the end of it: what is left of it then is dropped, and a stream you still hold fails.
+- The body is read only while you wait for a chunk or read a file. Behind the Node.js server, a few times 64 kB are buffered on the way.
+- Read a file before you request the next chunk, and `await` the end of it: what is left of it then is dropped, and a stream you still hold fails.
 - You may leave the loop at any time, stop reading a file or destroy its stream. None of these blocks the request.
 - A limit, a truncated body or an aborted request fails the open file stream and the next step of the loop with the same error.
 - Fields sent after a file are not known while you read it. A client that sends metadata should put it first.
@@ -85,28 +85,28 @@ type UploadFile = FileContent & {
     readonly path: string | undefined;
 };
 
-type FilePart = FileContent & {
+type FileChunk = FileContent & {
     readonly type: 'file';
 };
 
-type FieldPart = {
+type FieldChunk = {
     readonly type: 'field';
     readonly field: string;
     readonly value: string;
 };
 
-type Part = FilePart | FieldPart;
+type Chunk = FileChunk | FieldChunk;
 
 type Fields = Record<string, string | string[]>;
 ```
 
 | Type | Definition |
 |------|------------|
-| `FileContent` | What a complete file and a file part share. `readable()` is a Node.js stream, `stream()` a web stream; `text()` decodes UTF-8 |
+| `FileContent` | What a complete file and a file chunk share. `readable()` is a Node.js stream, `stream()` a web stream; `text()` decodes UTF-8 |
 | `UploadFile` | A complete file of `useRequestFiles()`; its content can be read any number of times. `path` is only set with the `disk` storage and is left out of its JSON |
-| `FilePart` | A file of `readRequestParts()`; its content can be read once, with one of the four methods |
-| `FieldPart` | A field of `readRequestParts()` |
-| `Part` | `FilePart \| FieldPart`, told apart by `type` |
+| `FileChunk` | A file of `readRequestChunks()`; its content can be read once, with one of the four methods |
+| `FieldChunk` | A field of `readRequestChunks()` |
+| `Chunk` | `FileChunk \| FieldChunk`, told apart by `type` |
 | `Fields` | The result of `useRequestFields()` |
 | `Options` | The options of `upload()` ([Options](/upload/configuration#options)) |
 | `Limits` | The `limits` option ([`limits`](/upload/configuration#limits)) |

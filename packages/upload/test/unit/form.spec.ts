@@ -212,7 +212,7 @@ describe('error responses', () => {
         ['a body cut off in a header', `--${BOUNDARY}\r\nContent-Disp`],
         ['a body cut off before the end', `${partHeader({ name: 'a' })}abc\r\n--${BOUNDARY}\r\n`],
         ['a malformed part header', `--${BOUNDARY}\r\nContent Disposition\r\n\r\nabc\r\n--${BOUNDARY}--\r\n`],
-        ['a file part without a name', multipart({ fileName: 'a', content: 'x' })],
+        ['a file chunk without a name', multipart({ fileName: 'a', content: 'x' })],
         ['a field part without a name', multipart({ content: 'x' })],
         ['a field with an unknown charset', multipart({
             name: 'a',

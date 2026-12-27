@@ -9,8 +9,8 @@ import {
     expect,
     it,
 } from 'vitest';
-import type { FilePart } from '../../src';
-import { readRequestParts, useRequestFiles } from '../../src';
+import type { FileChunk } from '../../src';
+import { readRequestChunks, useRequestFiles } from '../../src';
 import type { Body } from './utils';
 import {
     BOUNDARY,
@@ -54,8 +54,8 @@ async function send(app: App, body: Body) {
     return [response.status, await response.text()];
 }
 
-async function firstFile(event: IAppEvent): Promise<FilePart> {
-    const { value } = await readRequestParts(event).next();
+async function firstFile(event: IAppEvent): Promise<FileChunk> {
+    const { value } = await readRequestChunks(event).next();
 
     if (value?.type !== 'file') {
         throw createError({ statusCode: 400, message: 'no file' });
@@ -64,7 +64,7 @@ async function firstFile(event: IAppEvent): Promise<FilePart> {
     return value;
 }
 
-describe('readRequestParts()', () => {
+describe('readRequestChunks()', () => {
     const FORM = multipart(
         { name: 'title', content: 'Holiday' },
         {
@@ -91,7 +91,7 @@ describe('readRequestParts()', () => {
         'last=y',
     ];
 
-    const readers: [string, (part: FilePart) => Promise<string>][] = [
+    const readers: [string, (part: FileChunk) => Promise<string>][] = [
         ['text()', (part) => part.text()],
         ['bytes()', async (part) => new TextDecoder().decode(await part.bytes())],
         ['stream()', (part) => new Response(part.stream()).text()],
@@ -113,7 +113,7 @@ describe('readRequestParts()', () => {
         const app = create(undefined, async (event) => {
             const output: string[] = [];
 
-            for await (const part of readRequestParts(event)) {
+            for await (const part of readRequestChunks(event)) {
                 output.push(part.type === 'field' ?
                     `${part.field}=${part.value}` :
                     `${part.field}:${part.fileName}:${part.mimeType}:${await read(part)}`);
@@ -134,7 +134,7 @@ describe('readRequestParts()', () => {
         const app = create(undefined, async (event) => {
             const names: string[] = [];
 
-            for await (const part of readRequestParts(event)) {
+            for await (const part of readRequestChunks(event)) {
                 names.push(part.field);
             }
 
@@ -150,33 +150,33 @@ describe('readRequestParts()', () => {
     });
 
     it.each([
-        ['stops reading', async (part: FilePart) => {
+        ['stops reading', async (part: FileChunk) => {
             const iterator = part.stream()[Symbol.asyncIterator]();
 
             await iterator.next();
             await iterator.return?.();
         }],
-        ['destroys the stream', async (part: FilePart) => {
+        ['destroys the stream', async (part: FileChunk) => {
             part.readable().destroy();
         }],
-        ['has a target that fails', async (part: FilePart) => {
+        ['has a target that fails', async (part: FileChunk) => {
             await pipeline(part.readable(), new Writable({
                 write(_chunk, _encoding, cb) {
                     cb(new Error('storage unavailable'));
                 },
             })).catch(() => {});
         }],
-        ['leaves a reader open', async (part: FilePart) => {
+        ['leaves a reader open', async (part: FileChunk) => {
             await part.stream().getReader().read();
         }],
-        ['listens without end', async (part: FilePart) => {
+        ['listens without end', async (part: FileChunk) => {
             part.readable().once('data', () => {});
         }],
-    ])('goes on with the next part when a consumer %s', async (_, consume) => {
+    ])('goes on with the next chunk when a consumer %s', async (_, consume) => {
         const app = create(undefined, async (event) => {
             const names: string[] = [];
 
-            for await (const part of readRequestParts(event)) {
+            for await (const part of readRequestChunks(event)) {
                 names.push(part.field);
 
                 if (part.type === 'file') {
@@ -195,11 +195,11 @@ describe('readRequestParts()', () => {
         expect(await send(app, body)).toEqual([200, '["a","b"]']);
     });
 
-    it('fails a file that is read after the next part was requested', async () => {
+    it('fails a file that is read after the next chunk was requested', async () => {
         const app = create(undefined, async (event) => {
-            const files: FilePart[] = [];
+            const files: FileChunk[] = [];
 
-            for await (const part of readRequestParts(event)) {
+            for await (const part of readRequestChunks(event)) {
                 if (part.type === 'file') {
                     files.push(part);
                 }
@@ -208,7 +208,7 @@ describe('readRequestParts()', () => {
             return files[0]!.text();
         });
 
-        expect(await send(app, FORM)).toEqual([500, 'A file part must be read before the next part is requested.']);
+        expect(await send(app, FORM)).toEqual([500, 'A file chunk must be read before the next chunk is requested.']);
     });
 
     it('fails a second read of a file', async () => {
@@ -224,7 +224,7 @@ describe('readRequestParts()', () => {
             name: 'a',
             fileName: 'a',
             content: 'x',
-        }))).toEqual([500, 'The content of a file part can be read only once.']);
+        }))).toEqual([500, 'The content of a file chunk can be read only once.']);
     });
 
     it.each([
@@ -232,7 +232,7 @@ describe('readRequestParts()', () => {
         ['on an unread file', 'file'],
     ])('can be left early %s', async (_, type) => {
         const app = create(UNLIMITED, async (event) => {
-            for await (const part of readRequestParts(event)) {
+            for await (const part of readRequestChunks(event)) {
                 if (part.type === type) {
                     break;
                 }
@@ -255,7 +255,7 @@ describe('readRequestParts()', () => {
 
     it('passes the error of a handler that throws in the loop', async () => {
         const app = create(undefined, async (event) => {
-            for await (const part of readRequestParts(event)) {
+            for await (const part of readRequestChunks(event)) {
                 if (part.type === 'file') {
                     throw createError({ statusCode: 422, message: 'refused' });
                 }
@@ -268,12 +268,12 @@ describe('readRequestParts()', () => {
     });
 
     it('ends an iterator that was left without return()', async () => {
-        let file: FilePart | undefined;
-        let parts: ReturnType<typeof readRequestParts> | undefined;
+        let file: FileChunk | undefined;
+        let parts: ReturnType<typeof readRequestChunks> | undefined;
 
         const app = create(UNLIMITED, async (event) => {
-            parts = readRequestParts(event);
-            file = (await parts.next()).value as FilePart;
+            parts = readRequestChunks(event);
+            file = (await parts.next()).value as FileChunk;
 
             return 'done';
         });
@@ -294,7 +294,7 @@ describe('readRequestParts()', () => {
         let inner: unknown;
 
         const app = create({ limits: { fileSize: '1mb', totalSize: Infinity } }, async (event) => {
-            for await (const part of readRequestParts(event)) {
+            for await (const part of readRequestChunks(event)) {
                 if (part.type === 'file') {
                     await part.bytes().catch((e) => {
                         inner = e;
@@ -369,24 +369,24 @@ describe('readRequestParts()', () => {
     });
 
     it('refuses to be mixed with the buffered helpers', async () => {
-        const partsFirst = create(undefined, async (event) => {
-            await readRequestParts(event).next();
+        const chunksFirst = create(undefined, async (event) => {
+            await readRequestChunks(event).next();
 
             return useRequestFiles(event);
         });
         const formFirst = create(undefined, async (event) => {
             await useRequestFiles(event);
 
-            for await (const _ of readRequestParts(event)) {
+            for await (const _ of readRequestChunks(event)) {
                 // unreachable
             }
         });
         const twice = create(undefined, async (event) => {
-            await readRequestParts(event).next();
-            await readRequestParts(event).next();
+            await readRequestChunks(event).next();
+            await readRequestChunks(event).next();
         });
 
-        expect(await send(partsFirst, FORM)).toEqual([500, expect.stringContaining('already read by readRequestParts()')]);
+        expect(await send(chunksFirst, FORM)).toEqual([500, expect.stringContaining('already read by readRequestChunks()')]);
         expect(await send(formFirst, FORM)).toEqual([500, expect.stringContaining('cannot be combined')]);
         expect(await send(twice, FORM)).toEqual([500, expect.stringContaining('only once per request')]);
     });
@@ -430,10 +430,10 @@ describe('backpressure', () => {
     });
 
     it.each([
-        ['web stream', async (part: FilePart, consume: (chunk: Uint8Array) => Promise<void>) => {
+        ['web stream', async (part: FileChunk, consume: (chunk: Uint8Array) => Promise<void>) => {
             await part.stream().pipeTo(new WritableStream({ write: consume }));
         }],
-        ['Node.js stream', async (part: FilePart, consume: (chunk: Uint8Array) => Promise<void>) => {
+        ['Node.js stream', async (part: FileChunk, consume: (chunk: Uint8Array) => Promise<void>) => {
             await pipeline(part.readable(), new Writable({
                 highWaterMark: 1,
                 write(chunk, _, cb) {
@@ -469,7 +469,7 @@ describe('backpressure', () => {
         let seen = 0;
 
         const app = create(undefined, async (event) => {
-            for await (const _ of readRequestParts(event)) {
+            for await (const _ of readRequestChunks(event)) {
                 await sleep(1);
                 seen++;
                 ahead = Math.max(ahead, state.pulled - seen);

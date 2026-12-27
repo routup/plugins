@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { App, defineCoreHandler } from 'routup';
-import { readRequestParts, upload } from '@routup/upload';
+import { readRequestChunks, upload } from '@routup/upload';
 
 export const app = new App();
 
@@ -15,16 +15,16 @@ app.post('/videos', defineCoreHandler(async (event) => {
     const saved: { name: string, path: string }[] = [];
 
     try {
-        for await (const part of readRequestParts(event)) {
-            if (part.type === 'field') {
+        for await (const chunk of readRequestChunks(event)) {
+            if (chunk.type === 'field') {
                 continue;
             }
 
             const path = join(tmpdir(), `${randomUUID()}.video`);
 
-            saved.push({ name: part.fileName, path });
+            saved.push({ name: chunk.fileName, path });
             // chunk by chunk: a slow disk slows down the client
-            await pipeline(part.readable(), createWriteStream(path));
+            await pipeline(chunk.readable(), createWriteStream(path));
         }
     } catch (e) {
         // a limit, a client that went away, a full disk

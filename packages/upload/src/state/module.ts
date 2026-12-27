@@ -47,29 +47,29 @@ export class UploadState {
     }
 
     /**
-     * Claims the body for `readRequestParts()`.
+     * Claims the body for `readRequestChunks()`.
      */
-    openParts(event: IAppEvent): Parser {
+    openChunks(event: IAppEvent): Parser {
         // A handler may return the stream of a file and never ask for the next
-        // part: only close() ends such an upload.
+        // chunk: only close() ends such an upload.
         if (!this.#managed) {
             throw createError({
                 statusCode: 500,
-                message: 'readRequestParts() needs the upload() plugin.',
+                message: 'readRequestChunks() needs the upload() plugin.',
             });
         }
 
         if (this.#form) {
             throw createError({
                 statusCode: 500,
-                message: 'readRequestParts() cannot be combined with useRequestFiles(), useRequestFile() or useRequestFields().',
+                message: 'readRequestChunks() cannot be combined with useRequestFiles(), useRequestFile() or useRequestFields().',
             });
         }
 
         if (this.#parser) {
             throw createError({
                 statusCode: 500,
-                message: 'readRequestParts() can be called only once per request.',
+                message: 'readRequestChunks() can be called only once per request.',
             });
         }
 
@@ -115,7 +115,7 @@ export class UploadState {
         if (this.#parser) {
             throw createError({
                 statusCode: 500,
-                message: 'The request body is already read by readRequestParts().',
+                message: 'The request body is already read by readRequestChunks().',
             });
         }
 
@@ -130,11 +130,11 @@ export class UploadState {
         const fields: Fields = Object.create(null);
 
         try {
-            for await (const part of parser) {
-                if (part.type === 'file') {
-                    files.push(await storage.save(part));
+            for await (const chunk of parser) {
+                if (chunk.type === 'file') {
+                    files.push(await storage.save(chunk));
                 } else {
-                    addField(fields, part.field, part.value);
+                    addField(fields, chunk.field, chunk.value);
                 }
             }
         } catch (e) {

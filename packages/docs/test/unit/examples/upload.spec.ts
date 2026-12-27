@@ -123,7 +123,7 @@ describe('compress', () => {
         expect(gunzipSync(await response.arrayBuffer()).toString()).toBe(content);
     });
 
-    it('answers 400 when the first part is a field', async () => {
+    it('answers 400 when the first chunk is a field', async () => {
         expect((await send(compress, '/compress', [['a', 'x']])).status).toBe(400);
     });
 });

@@ -37,24 +37,24 @@ curl -X POST http://localhost:3000/avatars -F user=ada -F avatar=@portrait.png
 
 ## Stream to the Destination
 
-For large files, `readRequestParts()` hands you each part while the request is still arriving. No file is collected: the body is read only as fast as you write it to a disk, an object storage or another service, so memory use does not grow with the size of the file.
+For large files, `readRequestChunks()` hands you each file and field while the request is still arriving. No file is collected: the body is read only as fast as you write it to a disk, an object storage or another service, so memory use does not grow with the size of the file.
 
 <<< @/../examples/upload/stream.ts
 
-`part.readable()` is a Node.js stream for `pipeline()` and storage SDKs, `part.stream()` a web `ReadableStream` for `fetch()` and `Response`. The [Recipes](/upload/recipes) forward a file to another service and into the response.
+`chunk.readable()` is a Node.js stream for `pipeline()` and storage SDKs, `chunk.stream()` a web `ReadableStream` for `fetch()` and `Response`. The [Recipes](/upload/recipes) forward a file to another service and into the response.
 
 ## Default Behaviour
 
 | Way to read | Files are | Use it for |
 |-------------|-----------|------------|
-| `readRequestParts()` | Streamed to you one after the other | Large files, a destination that takes a stream |
+| `readRequestChunks()` | Streamed to you one after the other | Large files, a destination that takes a stream |
 | `useRequestFiles()` with `storage: 'memory'` (default) | Complete, in memory | Small files such as avatars |
 | `useRequestFiles()` with `storage: 'disk'` | Complete, in temporary files that are removed after the request | Large files that must be complete before you use them |
 
 - `upload()` only stores the options on the request. The body is read when a helper is called for the first time, and `useRequestFiles()`, `useRequestFile()` and `useRequestFields()` share that one result.
-- A request is read either with `readRequestParts()` or with the `use` helpers. Mixing them answers `500` with a message that says so.
+- A request is read either with `readRequestChunks()` or with the `use` helpers. Mixing them answers `500` with a message that says so.
 - A file input without a selected file is skipped, but counts towards the `files` limit.
-- Without the plugin the `use` helpers work with the default options. `readRequestParts()` needs the plugin, which ends the upload when the handler is done, and answers `500` without it.
+- Without the plugin the `use` helpers work with the default options. `readRequestChunks()` needs the plugin, which ends the upload when the handler is done, and answers `500` without it.
 
 ### Untrusted Input
 
@@ -80,11 +80,11 @@ With `storage: 'disk'`, the files of a request are in a directory of their own t
 | `415` | A `content-type` other than `multipart/form-data`, or a compressed body |
 | `500` | A temporary file could not be written, or a helper is used in a way it does not support; the message names it |
 
-The errors are thrown from the helper, or from the file stream that is being read, so an [error handler](https://routup.dev/guide/error-handling) can answer them. After an error, or when you leave the parts early, up to 20 MB of the remaining body are read and thrown away, so that the connection can serve the next request.
+The errors are thrown from the helper, or from the file stream that is being read, so an [error handler](https://routup.dev/guide/error-handling) can answer them. After an error, or when you leave the loop early, up to 20 MB of the remaining body are read and thrown away, so that the connection can serve the next request.
 
 ## Next Steps
 
 - [Configuration](/upload/configuration): the limits, the storage and the temporary directory
-- [Helpers](/upload/helpers): `readRequestParts()`, `useRequestFiles()`, `useRequestFields()` and the types
+- [Helpers](/upload/helpers): `readRequestChunks()`, `useRequestFiles()`, `useRequestFields()` and the types
 - [Recipes](/upload/recipes): forward to another service, stream into the response, keep files, a limit per path
 - [Body](/body/): JSON, URL-encoded, text and raw bodies

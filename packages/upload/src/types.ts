@@ -125,13 +125,13 @@ export type UploadFile = FileContent & {
 
 /**
  * A file that is still being received. Its content can be read once, before
- * the next part is requested.
+ * the next chunk is requested.
  */
-export type FilePart = FileContent & {
+export type FileChunk = FileContent & {
     readonly type: 'file';
 };
 
-export type FieldPart = {
+export type FieldChunk = {
     readonly type: 'field';
 
     /**
@@ -142,6 +142,6 @@ export type FieldPart = {
     readonly value: string;
 };
 
-export type Part = FilePart | FieldPart;
+export type Chunk = FileChunk | FieldChunk;
 
 export type Fields = Record<string, string | string[]>;

@@ -2,10 +2,10 @@ import { Readable } from 'node:stream';
 import { createError } from 'routup';
 import type { FileInfo } from '../content';
 import { BaseFileContent } from '../content';
-import type { FilePart } from '../types';
+import type { FileChunk } from '../types';
 import { noop, toWebStream } from '../utils';
 
-export class ParserFile extends BaseFileContent implements FilePart {
+export class ParserFile extends BaseFileContent implements FileChunk {
     readonly type = 'file';
 
     readonly #source: Readable;
@@ -52,7 +52,7 @@ export class ParserFile extends BaseFileContent implements FilePart {
         if (this.#taken) {
             throw createError({
                 statusCode: 500,
-                message: 'The content of a file part can be read only once.',
+                message: 'The content of a file chunk can be read only once.',
             });
         }
 
@@ -85,13 +85,13 @@ export class ParserFile extends BaseFileContent implements FilePart {
     }
 
     /**
-     * Drops what was not read, so that the parser gets to the next part.
+     * Drops what was not read, so that the parser gets to the next chunk.
      */
     skip(): void {
         if (!this.#output.readableEnded) {
             this.fail(createError({
                 statusCode: 500,
-                message: 'A file part must be read before the next part is requested.',
+                message: 'A file chunk must be read before the next chunk is requested.',
             }));
         }
 

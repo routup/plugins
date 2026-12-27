@@ -1,8 +1,8 @@
 import type { IAppEvent } from 'routup';
 import { useUploadState } from './state';
 import type {
+    Chunk,
     Fields,
-    Part,
     UploadFile,
 } from './types';
 
@@ -48,14 +48,14 @@ export async function useRequestFields(event: IAppEvent): Promise<Fields> {
 }
 
 /**
- * Iterates over the parts of the body in the order they were sent, without
+ * Iterates over the files and fields of the body in the order they were sent, without
  * storing files: the body is read as fast as the file streams are consumed.
  *
- * Read a file before the next part is requested. An unread rest is dropped.
+ * Read a file before the next chunk is requested. An unread rest is dropped.
  * Needs the `upload()` plugin, which ends the upload after the handler.
  *
  * @param event - The routup event.
  */
-export function readRequestParts(event: IAppEvent): AsyncGenerator<Part, void, undefined> {
-    return useUploadState(event).openParts(event)[Symbol.asyncIterator]();
+export function readRequestChunks(event: IAppEvent): AsyncGenerator<Chunk, void, undefined> {
+    return useUploadState(event).openChunks(event)[Symbol.asyncIterator]();
 }

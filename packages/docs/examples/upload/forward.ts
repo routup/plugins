@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { App, createError, defineCoreHandler } from 'routup';
-import { readRequestParts, upload } from '@routup/upload';
+import { readRequestChunks, upload } from '@routup/upload';
 
 const STORAGE_URL = process.env.STORAGE_URL ?? 'http://localhost:9000/uploads';
 
@@ -11,8 +11,8 @@ app.use(upload({ limits: { fileSize: '1gb', totalSize: '2gb' } }));
 app.post('/documents', defineCoreHandler(async (event) => {
     const keys: string[] = [];
 
-    for await (const part of readRequestParts(event)) {
-        if (part.type === 'field') {
+    for await (const chunk of readRequestChunks(event)) {
+        if (chunk.type === 'field') {
             continue;
         }
 
@@ -20,7 +20,7 @@ app.post('/documents', defineCoreHandler(async (event) => {
         const response = await fetch(`${STORAGE_URL}/${key}`, {
             method: 'PUT',
             headers: { 'content-type': 'application/octet-stream' },
-            body: part.stream(),
+            body: chunk.stream(),
             // required for a body that is a stream
             duplex: 'half',
         });
