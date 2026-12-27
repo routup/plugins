@@ -6,6 +6,27 @@
   * devDependencies
     * @routup/query bumped from ^2.3.0 to ^2.3.1
 
+## [5.7.0](https://github.com/routup/plugins/compare/decorators-v5.6.0...decorators-v5.7.0) (2026-12-27)
+
+
+### Features
+
+* accept trapi 3 and adopt pending dependency features ([#911](https://github.com/routup/plugins/issues/911)) ([9ffd952](https://github.com/routup/plugins/commit/9ffd952c382ae2f0536fda34d451292786d2c4e2))
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 14 updates ([#909](https://github.com/routup/plugins/issues/909)) ([4dcc926](https://github.com/routup/plugins/commit/4dcc926698a12bff5e106a3c43db8c03133189ed))
+* **deps:** bump the minorandpatch group across 1 directory with 6 updates ([#902](https://github.com/routup/plugins/issues/902)) ([48b89ea](https://github.com/routup/plugins/commit/48b89ea6640b8232f44e426261f55a5a431e4cf2))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @routup/body bumped from ^4.4.0 to ^4.4.1
+    * @routup/query bumped from ^4.3.0 to ^4.3.1
+
 ## [5.6.0](https://github.com/routup/plugins/compare/decorators-v5.5.0...decorators-v5.6.0) (2026-11-30)
 
 

@@ -1,6 +1,6 @@
 {
     "name": "@routup/decorators",
-    "version": "5.6.0",
+    "version": "5.7.0",
     "type": "module",
     "description": "Write routup routes as TypeScript classes with method and parameter decorators, and generate OpenAPI from them.",
     "exports": {
@@ -72,9 +72,9 @@
         }
     },
     "dependencies": {
-        "@routup/body": "^4.4.0",
+        "@routup/body": "^4.4.1",
         "@routup/cookie": "^4.3.0",
-        "@routup/query": "^4.3.0"
+        "@routup/query": "^4.3.1"
     },
     "devDependencies": {
         "@trapi/core": "^3.0.0",
