@@ -26,6 +26,7 @@ The plugins are ESM only and are developed and tested on Node.js 24 or later. Ea
 | [`@routup/rate-limit`](/rate-limit/) | `^6.3.0` | none |
 | [`@routup/rate-limit-redis`](/rate-limit-redis/) | `^6.3.0` | `@routup/rate-limit`, `redis-extension` `^3.0.0` |
 | [`@routup/swagger-ui`](/swagger-ui/) | `^6.3.0` | `@types/swagger-ui-dist` `^3.30.5` |
+| [`@routup/upload`](/upload/) | `^6.7.0` | none |
 
 ## Installation
 

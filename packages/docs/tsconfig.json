@@ -59,6 +59,9 @@
             ],
             "@routup/swagger-ui": [
                 "../swagger-ui/src/index.ts"
+            ],
+            "@routup/upload": [
+                "../upload/src/index.ts"
             ]
         }
     },

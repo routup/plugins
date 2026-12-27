@@ -18,7 +18,8 @@ plugins/
 │   ├── query/          # Query string parsing (qs)
 │   ├── rate-limit/     # In-memory rate limiting
 │   ├── rate-limit-redis/ # Redis adapter for rate-limit
-│   └── swagger-ui/     # Mount Swagger UI from a generated/given OpenAPI document
+│   ├── swagger-ui/     # Mount Swagger UI from a generated/given OpenAPI document
+│   └── upload/         # multipart/form-data file uploads (Node.js only)
 ├── .github/            # CI workflows, reusable actions, root README images (assets/)
 ├── nx.json             # NX task config and caching
 ├── tsconfig.json       # Root TypeScript config
@@ -67,6 +68,7 @@ packages/[name]/
 | `rate-limit` | `@routup/rate-limit` | In-memory rate limiter | — |
 | `rate-limit-redis` | `@routup/rate-limit-redis` | Redis rate-limit adapter | `@routup/rate-limit`, `redis-extension` |
 | `swagger-ui` | `@routup/swagger-ui` | Mount Swagger UI from a JSON document or URL | `@routup/assets`, `swagger-ui-dist` |
+| `upload` | `@routup/upload` | File uploads: buffered, temp files or streamed parts | `busboy` |
 
 OpenAPI generation is not a routup-owned package: call `@trapi/swagger`'s `generateSwagger()` directly with `buildPreset()` from `@routup/decorators/preset`, or use the `trapi` CLI with `--preset @routup/decorators/preset`. The tested snippet is `packages/docs/examples/decorators/openapi.ts`.
 
@@ -75,7 +77,7 @@ OpenAPI generation is not a routup-owned package: call `@trapi/swagger`'s `gener
 ```
 Layer 3 (composites):   basic
 Layer 2 (adapters):     rate-limit-redis, swagger-ui
-Layer 1 (standalone):   assets, body, cookie, cors, decorators, i18n, logger, prometheus, query, rate-limit
+Layer 1 (standalone):   assets, body, cookie, cors, decorators, i18n, logger, prometheus, query, rate-limit, upload
 ```
 
 All packages peer-depend on `routup`; the Requirements table of `packages/docs/src/guide/getting-started.md` lists each range and is checked against the manifests. Pages and READMEs never state a range for an `@routup/*` package, because release-please rewrites those ranges in every release.

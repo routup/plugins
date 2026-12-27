@@ -37,6 +37,7 @@
         "@routup/rate-limit": "*",
         "@routup/rate-limit-redis": "*",
         "@routup/swagger-ui": "*",
+        "@routup/upload": "*",
         "@trapi/metadata": "^3.0.0",
         "@trapi/swagger": "^3.0.0",
         "ilingo": "^6.2.3",

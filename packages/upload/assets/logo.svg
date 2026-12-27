@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>@routup/upload: a file rising out of a tray</title>
+  <path d="M90 24 H146 L180 58 V150 A14 14 0 0 1 166 164 H90 A14 14 0 0 1 76 150 V38 A14 14 0 0 1 90 24 Z" fill="#8b5cf6" fill-opacity=".18" stroke="#8b5cf6" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M144 26 V60 H178" fill="none" stroke="#8b5cf6" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M128 142 V84 M104 106 L128 82 L152 106" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 150 V210 A20 20 0 0 0 50 230 H206 A20 20 0 0 0 226 210 V150" fill="none" stroke="#06b6d4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#0891b2"><rect x="62" y="190" width="60" height="12" rx="6"/><rect x="130" y="190" width="36" height="12" rx="6" fill-opacity=".55"/><rect x="174" y="190" width="20" height="12" rx="6" fill-opacity=".3"/></g>
+</svg>

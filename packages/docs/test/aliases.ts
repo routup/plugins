@@ -22,6 +22,7 @@ export const PACKAGE_ENTRIES: Record<string, string> = {
     '@routup/rate-limit': 'packages/rate-limit/src/index.ts',
     '@routup/rate-limit-redis': 'packages/rate-limit-redis/src/index.ts',
     '@routup/swagger-ui': 'packages/swagger-ui/src/index.ts',
+    '@routup/upload': 'packages/upload/src/index.ts',
 };
 
 /**

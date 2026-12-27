@@ -1,7 +1,7 @@
 ---
 title: Body
 description: Read and parse the request payload as JSON, URL-encoded form data, raw bytes, text, a Blob or a stream.
-relatedPlugins: [basic, decorators]
+relatedPlugins: [basic, decorators, upload]
 plugin:
     package: '@routup/body'
     summary: 'Parse JSON, form and raw bodies.'
@@ -53,7 +53,7 @@ As soon as you set one format, the others stay off unless you set them too: `bod
 
 - A request without a `content-type` header matches every parser. With `json` enabled it is parsed as JSON, and a body that is not JSON answers `400`; with only `urlEncoded` enabled it is parsed as a form.
 - The media type before `;` must match one of the parser's `type` values; parameters such as `charset` and case are ignored. A value may be a pattern such as `application/*+json` (JSON:API and other `+json` types) or `text/*`, and an extension such as `json` stands for its media type.
-- `multipart/form-data` is not parsed. Use `event.request.formData()` for file uploads from forms.
+- `multipart/form-data` is not parsed. Use [`@routup/upload`](/upload/) for file uploads and forms sent with that encoding.
 
 ### Compression
 
