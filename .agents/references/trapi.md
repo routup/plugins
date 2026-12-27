@@ -4,13 +4,13 @@
 
 The local clone lives at `/opt/projects/tada5hi/trapi` — refer to it whenever a routup-side change needs to know how the metadata pipeline interprets a decorator.
 
-## Version Snapshot (as of 2026-11-15)
+## Version Snapshot (as of 2026-12-27)
 
 | | Version | Notes |
 |---|---|---|
-| `@trapi/core` | 2.3.0 | Domain types + handler/preset primitives extracted from `@trapi/metadata` |
-| `@trapi/metadata` | 2.3.0 | Source-scan + metadata extraction; consumes presets |
-| `@trapi/swagger` | 2.3.0 | OpenAPI 2.0 / 3.0 / 3.1 / 3.2 emission |
+| `@trapi/core` | 3.0.0 | Domain types + handler/preset primitives extracted from `@trapi/metadata` |
+| `@trapi/metadata` | 3.0.0 | Source-scan + metadata extraction; consumes presets |
+| `@trapi/swagger` | 3.0.0 | OpenAPI 2.0 / 3.0 / 3.1 / 3.2 emission |
 | `@trapi/cli` | 2.0.0 | `trapi --preset @routup/decorators/preset` entry point |
 | `@trapi/decorators` | 2.0.0 | Reference decorator preset (canonical names: `@Controller`, `@Get`, ...) |
 
