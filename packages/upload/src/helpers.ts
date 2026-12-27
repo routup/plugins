@@ -52,6 +52,7 @@ export async function useRequestFields(event: IAppEvent): Promise<Fields> {
  * storing files: the body is read as fast as the file streams are consumed.
  *
  * Read a file before the next part is requested. An unread rest is dropped.
+ * Needs the `upload()` plugin, which ends the upload after the handler.
  *
  * @param event - The routup event.
  */

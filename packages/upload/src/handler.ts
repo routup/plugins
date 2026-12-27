@@ -18,7 +18,7 @@ export function createHandler(input: Options = {}) {
             return event.next();
         }
 
-        const state = new UploadState(options);
+        const state = new UploadState(options, true);
 
         event.store[StateSymbol] = state;
 

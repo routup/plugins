@@ -36,14 +36,29 @@ export class UploadState {
 
     #closed = false;
 
-    constructor(options: NormalizedOptions) {
+    /**
+     * Whether the plugin calls `close()` after the handler.
+     */
+    readonly #managed: boolean;
+
+    constructor(options: NormalizedOptions, managed: boolean) {
         this.options = options;
+        this.#managed = managed;
     }
 
     /**
      * Claims the body for `readRequestParts()`.
      */
     openParts(event: IAppEvent): Parser {
+        // A handler may return the stream of a file and never ask for the next
+        // part: only close() ends such an upload.
+        if (!this.#managed) {
+            throw createError({
+                statusCode: 500,
+                message: 'readRequestParts() needs the upload() plugin.',
+            });
+        }
+
         if (this.#form) {
             throw createError({
                 statusCode: 500,
@@ -135,8 +150,8 @@ export class UploadState {
 let defaults: NormalizedOptions | undefined;
 
 /**
- * The state of the request. Without the plugin it uses the default options,
- * which leave nothing to clean up.
+ * The state of the request. Without the plugin it uses the default options and
+ * only reads complete forms, which leave nothing to clean up.
  */
 export function useUploadState(event: IAppEvent): UploadState {
     const existing = event.store[StateSymbol] as UploadState | undefined;
@@ -147,7 +162,7 @@ export function useUploadState(event: IAppEvent): UploadState {
 
     defaults ??= normalizeOptions();
 
-    const state = new UploadState(defaults);
+    const state = new UploadState(defaults, false);
 
     event.store[StateSymbol] = state;
 

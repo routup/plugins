@@ -26,6 +26,7 @@ declare function readRequestParts(
 ): AsyncGenerator<Part, void, undefined>;
 ```
 
+- `upload()` must be registered before the route: it ends the upload when the handler is done.
 - The body is read only while you wait for a part or read a file. Behind the Node.js server, a few 64 kB chunks are buffered on the way.
 - Read a file before you request the next part, and `await` the end of it: what is left of it then is dropped, and a stream you still hold fails.
 - You may leave the loop at any time, stop reading a file or destroy its stream. None of these blocks the request.

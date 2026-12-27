@@ -54,7 +54,7 @@ For large files, `readRequestParts()` hands you each part while the request is s
 - `upload()` only stores the options on the request. The body is read when a helper is called for the first time, and `useRequestFiles()`, `useRequestFile()` and `useRequestFields()` share that one result.
 - A request is read either with `readRequestParts()` or with the `use` helpers. Mixing them answers `500` with a message that says so.
 - A file input without a selected file is skipped, but counts towards the `files` limit.
-- Without the plugin the helpers work with the default options.
+- Without the plugin the `use` helpers work with the default options. `readRequestParts()` needs the plugin, which ends the upload when the handler is done, and answers `500` without it.
 
 ### Untrusted Input
 

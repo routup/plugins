@@ -1,7 +1,7 @@
 import { Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import type { App, IAppEvent } from 'routup';
-import { createError } from 'routup';
+import type { IAppEvent } from 'routup';
+import { App, createError, defineCoreHandler } from 'routup';
 import {
     afterEach,
     beforeEach,
@@ -389,6 +389,15 @@ describe('readRequestParts()', () => {
         expect(await send(partsFirst, FORM)).toEqual([500, expect.stringContaining('already read by readRequestParts()')]);
         expect(await send(formFirst, FORM)).toEqual([500, expect.stringContaining('cannot be combined')]);
         expect(await send(twice, FORM)).toEqual([500, expect.stringContaining('only once per request')]);
+    });
+
+    // Nothing would end the upload of a handler that returns a file stream.
+    it('needs the plugin', async () => {
+        const app = new App();
+
+        app.post('/', defineCoreHandler(async (event) => (await firstFile(event)).stream()));
+
+        expect(await send(app, FORM)).toEqual([500, expect.stringContaining('needs the upload() plugin')]);
     });
 });
 
