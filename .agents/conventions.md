@@ -38,7 +38,7 @@ npm run build             # rimraf dist && tsdown
 ## Release
 
 - **release-please** automates versioning and CHANGELOG generation
-- **monoship** publishes all changed packages to npm
+- **monoship** publishes all changed packages to npm through trusted publishing (OIDC, no token): a package without a trusted publisher on npm fails to publish
 - Linked version groups: `rate-limit` + `rate-limit-redis`
 
 ## Adding a New Plugin
@@ -51,6 +51,7 @@ npm run build             # rimraf dist && tsdown
 6. Export plugin function + types from `src/index.ts`
 7. Add tests in `test/unit/` with `import { describe, it, expect } from 'vitest'`
 8. The package is auto-discovered by npm workspaces
+9. Before its first release, a maintainer runs `npx monoship trust` (npm login with 2FA) to stage the package on npm and set up its trusted publisher; the setup expires unless a release publishes within 48 hours
 
 ## Helper Function Naming
 
