@@ -6,6 +6,15 @@
   * devDependencies
     * @routup/query bumped from ^2.3.0 to ^2.3.1
 
+## [5.7.1](https://github.com/routup/plugins/compare/decorators-v5.7.0...decorators-v5.7.1) (2026-12-27)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @routup/body bumped from ^4.4.1 to ^4.4.2
+
 ## [5.7.0](https://github.com/routup/plugins/compare/decorators-v5.6.0...decorators-v5.7.0) (2026-12-27)
 
 

@@ -6,6 +6,15 @@
   * dependencies
     * @routup/query bumped from ^2.3.0 to ^2.3.1
 
+## [3.3.2](https://github.com/routup/plugins/compare/basic-v3.3.1...basic-v3.3.2) (2026-12-27)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @routup/body bumped from ^4.4.1 to ^4.4.2
+
 ## [3.3.1](https://github.com/routup/plugins/compare/basic-v3.3.0...basic-v3.3.1) (2026-12-27)
 
 
