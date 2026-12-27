@@ -41,6 +41,8 @@ export class Parser {
 
     readonly #busboy: Busboy;
 
+    #reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+
     readonly #queue: Chunk[] = [];
 
     #current: ParserFile | undefined;
@@ -125,17 +127,11 @@ export class Parser {
     }
 
     /**
-     * Ends the parsing when the handler is done, except for a file whose web
-     * stream was handed out: the response may be made of it.
+     * Whether a web stream of the current file was handed out and is still
+     * open, so that a response may be made of it.
      */
-    release(): void {
-        if (!this.#error && this.#current?.streaming) {
-            this.#current.onClose(() => this.stop());
-
-            return;
-        }
-
-        this.stop();
+    get streaming(): boolean {
+        return !this.#error && !!this.#current?.streaming;
     }
 
     async #next(): Promise<Chunk | undefined> {
@@ -275,6 +271,10 @@ export class Parser {
             message: 'The request was aborted.',
             cause: this.#signal.reason,
         }));
+
+        // The client is gone: there is nothing to drain, and a body that
+        // stays silent would keep the pending read open.
+        this.#reader?.cancel().catch(noop);
     };
 
     /**
@@ -303,6 +303,8 @@ export class Parser {
 
     async #pump(): Promise<void> {
         const reader = this.#body.getReader();
+
+        this.#reader = reader;
 
         if (this.#signal.aborted) {
             this.#onAbort();

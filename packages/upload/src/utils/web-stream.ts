@@ -26,3 +26,40 @@ export function toWebStream(readable: Readable): ReadableStream<Uint8Array<Array
         },
     }, { highWaterMark: 0 });
 }
+
+/**
+ * Passes a stream through and calls `fn` once when it ended, failed or was
+ * cancelled.
+ */
+export function onStreamEnd(
+    stream: ReadableStream<Uint8Array>,
+    fn: () => void,
+): ReadableStream<Uint8Array> {
+    const reader = stream.getReader();
+
+    return new ReadableStream<Uint8Array>({
+        async pull(controller) {
+            try {
+                const { done, value } = await reader.read();
+
+                if (done) {
+                    fn();
+                    controller.close();
+
+                    return;
+                }
+
+                controller.enqueue(value);
+            } catch (e) {
+                fn();
+
+                throw e;
+            }
+        },
+        async cancel(reason) {
+            fn();
+
+            await reader.cancel(reason);
+        },
+    }, { highWaterMark: 0 });
+}

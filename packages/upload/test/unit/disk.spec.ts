@@ -207,7 +207,8 @@ describe('disk storage', () => {
         await app.fetch(post(multipart(FILE)));
 
         await expect(file!.text()).rejects.toMatchObject({ status: 500, message: 'The uploaded file is no longer available.' });
-        await expect(new Response(file!.stream()).text()).rejects.toThrow();
+        await expect(new Response(file!.stream()).text()).rejects.toMatchObject({ status: 500, message: 'The uploaded file is no longer available.' });
+        await expect(file!.readable().toArray()).rejects.toMatchObject({ status: 500, message: 'The uploaded file is no longer available.' });
     });
 
     it('does not tell the path when a file cannot be stored', async () => {

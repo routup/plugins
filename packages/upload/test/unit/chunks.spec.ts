@@ -512,4 +512,71 @@ describe('streaming into the response', () => {
 
         expect(state.cancelled).toBe(true);
     });
+
+    it.each([
+        ['returns something else', () => 'ok', 200],
+        ['throws', () => {
+            throw createError({ statusCode: 409, message: 'conflict' });
+        }, 409],
+    ])('ends the upload when the handler takes a stream and %s', async (_, finish, status) => {
+        const app = create(UNLIMITED, async (event) => {
+            (await firstFile(event)).stream();
+
+            return finish();
+        });
+        const { body, state } = pullBody([
+            partHeader({ name: 'a', fileName: 'a' }),
+            ...repeat(100, MB),
+        ]);
+
+        expect((await send(app, body))[0]).toBe(status);
+        await sleep(100);
+
+        expect(state.cancelled).toBe(true);
+    });
+
+    it('sends a file through a transform', async () => {
+        const app = create(undefined, async (event) => (await firstFile(event)).stream()
+            .pipeThrough(new CompressionStream('gzip')));
+        const response = await app.fetch(post(multipart({
+            name: 'a',
+            fileName: 'a',
+            content: new Uint8Array(MB),
+        }, { name: 'b' })));
+        const output = await new Response(response.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+
+        expect(output.byteLength).toBe(MB);
+    });
+});
+
+describe('an aborted request', () => {
+    it('releases a body that sends nothing more', async () => {
+        const controller = new AbortController();
+        let cancelled = false;
+        const body = new ReadableStream<Uint8Array>({
+            start(stream) {
+                stream.enqueue(new TextEncoder().encode(`${partHeader({ name: 'a', fileName: 'a' })}x`));
+            },
+            cancel() {
+                cancelled = true;
+            },
+        });
+        const app = create(undefined, async (event) => (await firstFile(event)).text());
+
+        const request = new Request(post(body), { signal: controller.signal });
+        let aborted = false;
+
+        // The timer has to hold the request, as a socket does behind a server:
+        // otherwise nothing does, and Node.js collects it with its signal.
+        setTimeout(() => {
+            controller.abort();
+            aborted = request.signal.aborted;
+        }, 20);
+
+        await app.fetch(request).catch(() => undefined);
+        await sleep(20);
+
+        expect(aborted).toBe(true);
+        expect(cancelled).toBe(true);
+    });
 });

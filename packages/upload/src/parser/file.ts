@@ -76,10 +76,6 @@ export class ParserFile extends BaseFileContent implements FileChunk {
         return this.#streamed && !this.#output.destroyed;
     }
 
-    onClose(fn: () => void): void {
-        this.#output.once('close', fn);
-    }
-
     fail(error: Error): void {
         this.#output.destroy(error);
     }

@@ -6,7 +6,7 @@ import type { IFileStorage } from '../storage';
 import { DiskStorage, MemoryStorage } from '../storage';
 import type { Fields, UploadFile } from '../types';
 import type { NormalizedOptions } from '../utils';
-import { noop, normalizeOptions } from '../utils';
+import { noop, normalizeOptions, onStreamEnd } from '../utils';
 import type { Form } from './types';
 
 function addField(fields: Fields, name: string, value: string): void {
@@ -88,14 +88,26 @@ export class UploadState {
     }
 
     /**
-     * Ends an upload that is still being read and removes temporary files.
+     * Removes temporary files and ends an upload that is still being read. A
+     * response that may be made of the file being received ends it when its
+     * body ends: the response to send is returned.
      */
-    async close(): Promise<void> {
+    async close(response?: Response): Promise<Response | undefined> {
+        const parser = this.#parser;
+        let output = response;
+
         this.#closed = true;
-        this.#parser?.release();
+
+        if (parser?.streaming && response?.body) {
+            output = new Response(onStreamEnd(response.body, () => parser.stop()), response);
+        } else {
+            parser?.stop();
+        }
 
         await this.#form?.catch(noop);
         await this.#storage?.cleanup();
+
+        return output;
     }
 
     #openParser(event: IAppEvent): Parser {

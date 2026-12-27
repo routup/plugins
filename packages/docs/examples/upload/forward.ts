@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { App, createError, defineCoreHandler } from 'routup';
+import {
+    App,
+    createError,
+    defineCoreHandler,
+    isError,
+} from 'routup';
 import { readRequestChunks, upload } from '@routup/upload';
 
 const STORAGE_URL = process.env.STORAGE_URL ?? 'http://localhost:9000/uploads';
@@ -23,7 +28,13 @@ app.post('/documents', defineCoreHandler(async (event) => {
             body: chunk.stream(),
             // required for a body that is a stream
             duplex: 'half',
+        }).catch((e) => {
+            // fetch() wraps the error of the upload, such as a 413
+            throw isError(e.cause) ? e.cause : e;
         });
+
+        // an unread answer keeps the connection to the storage occupied
+        await response.body?.cancel();
 
         if (!response.ok) {
             throw createError({ statusCode: 502, message: 'the storage refused the file' });

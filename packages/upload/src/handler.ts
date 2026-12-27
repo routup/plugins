@@ -22,10 +22,16 @@ export function createHandler(input: Options = {}) {
 
         event.store[StateSymbol] = state;
 
+        let response: Response | undefined;
+
         try {
-            return await event.next();
-        } finally {
+            response = await event.next();
+        } catch (e) {
             await state.close();
+
+            throw e;
         }
+
+        return state.close(response);
     });
 }

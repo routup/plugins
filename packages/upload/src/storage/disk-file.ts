@@ -6,6 +6,19 @@ import { BaseFileContent } from '../content';
 import type { UploadFile } from '../types';
 import { noop } from '../utils';
 
+/**
+ * Hides the error of the file system, as its message contains the path.
+ */
+function toPublicError(error: Error): Error {
+    return 'syscall' in error ?
+        createError({
+            statusCode: 500,
+            message: 'The uploaded file is no longer available.',
+            cause: error,
+        }) :
+        error;
+}
+
 export class DiskFile extends BaseFileContent implements UploadFile {
     readonly size: number;
 
@@ -36,6 +49,12 @@ export class DiskFile extends BaseFileContent implements UploadFile {
 
     readable(): Readable {
         const stream = createReadStream(this.#path);
+        const destroy = stream._destroy;
+
+        // every error passes here before a consumer sees it
+        stream._destroy = (error, callback) => {
+            destroy.call(stream, error, (e) => callback(e && toPublicError(e)));
+        };
 
         // Once open, the stream outlives the unlink of its file: this is what
         // lets a response stream a file that the cleanup removes.
@@ -51,18 +70,5 @@ export class DiskFile extends BaseFileContent implements UploadFile {
         stream.on('error', noop);
 
         return stream;
-    }
-
-    override async bytes(): Promise<Uint8Array<ArrayBuffer>> {
-        try {
-            return await super.bytes();
-        } catch (e) {
-            // the message of a file system error contains the path
-            throw createError({
-                statusCode: 500,
-                message: 'The uploaded file is no longer available.',
-                cause: e,
-            });
-        }
     }
 }

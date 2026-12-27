@@ -24,7 +24,7 @@ app.post('/videos', defineCoreHandler(async (event) => {
 
             saved.push({ name: chunk.fileName, path });
             // chunk by chunk: a slow disk slows down the client
-            await pipeline(chunk.readable(), createWriteStream(path));
+            await pipeline(chunk.readable(), createWriteStream(path, { mode: 0o600 }));
         }
     } catch (e) {
         // a limit, a client that went away, a full disk

@@ -19,7 +19,8 @@ curl -X POST http://localhost:3000/documents -F file=@report.pdf
 # ["0b0f6c0e-6d0a-4a57-9f0e-3f0c2f3a1f52"]
 ```
 
-- When the client goes away or a limit is exceeded, the stream fails and with it the `fetch()`, so the service sees an incomplete request, not a complete file.
+- When the client goes away or a limit is exceeded, the stream fails and with it the `fetch()`, so the service sees an incomplete request, not a complete file. `fetch()` wraps the error: rethrow its `cause` to answer with the status of the upload error.
+- Files that were forwarded before the failure stay in the storage. Remove them, or let the client retry, when a request must be stored as a whole.
 - A storage SDK that takes a Node.js stream gets `chunk.readable()`. The size is not known in advance: use the multipart upload of the SDK, such as `Upload` of `@aws-sdk/lib-storage` for S3.
 
 ## Stream Into the Response

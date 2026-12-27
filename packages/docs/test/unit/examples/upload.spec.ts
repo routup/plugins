@@ -13,6 +13,7 @@ import { gunzipSync } from 'node:zlib';
 import type { App } from 'routup';
 import {
     afterAll,
+    beforeAll,
     describe,
     expect,
     it,
@@ -21,7 +22,6 @@ import {
 import type { Limits } from '@routup/upload';
 import { upload } from '@routup/upload';
 import { app as compress } from '../../../examples/upload/compress';
-import { app as disk, root } from '../../../examples/upload/disk';
 import { app as limitPerPath } from '../../../examples/upload/limit-per-path';
 import { app as quickStart } from '../../../examples/upload/quick-start';
 import { app as stream } from '../../../examples/upload/stream';
@@ -88,8 +88,13 @@ describe('forward', () => {
         const server = createServer(async (req, res) => {
             let content = '';
 
-            for await (const chunk of req) {
-                content += chunk;
+            try {
+                for await (const chunk of req) {
+                    content += chunk;
+                }
+            } catch {
+                // the upload failed
+                return;
             }
 
             stored.push([req.method, content]);
@@ -106,6 +111,14 @@ describe('forward', () => {
 
             expect(await response.json()).toHaveLength(2);
             expect(stored).toEqual([['PUT', 'first'], ['PUT', 'second']]);
+
+            const refused = await app.fetch(new Request('http://localhost/documents', {
+                method: 'POST',
+                headers: { 'content-type': 'multipart/form-data; boundary=x' },
+                body: '--x\r\ncontent-disposition: form-data; name="a"; filename="a"\r\n\r\ncut off',
+            }));
+
+            expect(refused.status).toBe(400);
         } finally {
             vi.unstubAllEnvs();
             server.closeAllConnections();
@@ -129,7 +142,24 @@ describe('compress', () => {
 });
 
 describe('disk', () => {
-    afterAll(() => rm(root, { recursive: true, force: true }));
+    let disk: App;
+    let root: string;
+    let directory: string;
+
+    // The sample derives its directory from os.tmpdir() on import: give it one
+    // of its own, as the teardown removes it.
+    beforeAll(async () => {
+        directory = await mkdtemp(join(tmpdir(), 'routup-documents-'));
+        vi.stubEnv('TMPDIR', directory);
+
+        try {
+            ({ app: disk, root } = await import('../../../examples/upload/disk'));
+        } finally {
+            vi.unstubAllEnvs();
+        }
+    });
+
+    afterAll(() => rm(directory, { recursive: true, force: true }));
 
     it('moves the files and leaves no temporary ones', async () => {
         const response = await send(disk, '/documents', [['a', file('report', 'report.pdf')]]);
